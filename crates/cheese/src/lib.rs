@@ -17,7 +17,7 @@ use bandstand::{
 };
 use wasm_bindgen::prelude::*;
 
-const TUNE: &str = include_str!("../wine-and-cheese.song");
+const TUNE: &str = include_str!("../yevanim1.song");
 const INTRO: &str = include_str!("../wine-and-cheese-tag.song");
 const TAG: &str = include_str!("../wine-and-cheese-tag.song");
 

@@ -52,6 +52,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "elephant"
+version = "0.1.0"
+dependencies = [
+ "bandstand",
+ "wasm-bindgen",
+]
+
+[[package]]
 name = "fire"
 version = "0.1.0"
 dependencies = [

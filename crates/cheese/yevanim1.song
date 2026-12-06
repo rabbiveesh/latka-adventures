@@ -1,0 +1,73 @@
+; Yevanim (traditional; Yevanim 1, the cheese level's): the melody exactly as Veesh wrote it
+; (2026-12-06), nudged on the off-beats; the arrangement is ours. Bars 1-8, the low part, on the
+; clarinet over a light oom-pah (chords on 2 and 4); bars 9-16, the high part, on the trumpet with the
+; band leaning in (a chord on every off-beat, the bass on every beat). A natural minor.
+
+[song]
+title = Yevanim (traditional)
+bpm = 120
+swing = 0.3
+key = A
+loop = yes
+meter = 4/4
+
+[chords]
+Am | Dm Am | Am | F E7 |   ; 1-4
+C G | Dm Am | G | C Am |   ; 5-8
+Am | Dm E7 Am Am | G Dm | Em Em Am Am |   ; 9-12
+G Dm | C G Am Am | Dm G | Am |   ; 13-16
+
+[instruments]
+brass    : vol 9 12 14 15 15 14 13 | duty 0 1 2 | pitch -1 -0.5 -0.25 0 | vib delay=14 depth=14 speed=5.5   ; a trumpet: swell, scoop, late vibrato
+clarinet : vol 10 12 13 | duty 1 | vib delay=10 depth=18 speed=5                ; woody, narrow, a warm vibrato
+banjo    : vol 15 10 7 5 4 3 2 2 1 | duty 2 1 | pitch +0.25 0                ; a banjo: bright, gone in a flash
+tuba     : vol 15 13 12 11 | pitch -0.5 0                                     ; an oom-pah tuba (on the triangle)
+brushes  : kick decay=3 click=0.1 | snare decay=6 period=6 tone=150 body=1 | hat decay=0.6 period=3 ; brushes
+pulse1 = default clarinet brass
+pulse2 = default banjo
+triangle = default tuba
+noise = default brushes
+bossa.pulse1 = clarinet
+samba.pulse1 = brass
+samba.pulse2 = banjo
+
+[pulse1]
+v12 @1 o4 a8 o5 e4 e8 o5 f4 o5 e4 | o5 d4 e4 c8 d8 o5 e4 |   ; 1-2
+r8 o5 e4 o5 e8 f4 o5 e4 | o5 a8 a8 g8 f8 e2 |   ; 3-4
+r8 o6 c4 o5 b8 o5 a4 o5 g4 | o5 f4 o5 e4 o5 d8 o5 e8 o5 c4 |   ; 5-6
+r8 o5 g4 f8 e4 d4 | o6 c8 o5 b8 a8 g8 a2 |   ; 7-8
+@2 r8 a4 a8 a4 e4 | o6 c4 o5 b4 a2 |   ; 9-10
+r8 g4 a8 g8 f8 e8 d8 | e4 g4 a2 |   ; 11-12
+r8 g8 g8 a8 g8 f8 e8 d8 | e4 g4 a2 |   ; 13-14
+r8 >d4 c8 <b8 >c8 <b8 g8 | a2 a2 |   ; 15-16
+
+[pulse2]
+v7 @2 r4 o3 {a > c e}8 r8 r4 o3 {a > c e}8 r8 | r4 o3 {a > d f}8 r8 r4 o3 {a > c e}8 r8 |   ; 1-2
+r4 o3 {a > c e}8 r8 r4 o3 {a > c e}8 r8 | r4 o3 {a > c f}8 r8 r4 o3 {> d e g+}8 r8 |   ; 3-4
+r4 o3 {> c e g}8 r8 r4 o3 {b > d g}8 r8 | r4 o3 {a > d f}8 r8 r4 o3 {a > c e}8 r8 |   ; 5-6
+r4 o3 {b > d g}8 r8 r4 o3 {b > d g}8 r8 | r4 o3 {> c e g}8 r8 r4 o3 {a > c e}8 r8 |   ; 7-8
+r8 o3 {a > c e}8 r8 o3 {a > c e}8 r8 o3 {a > c e}8 r8 o3 {a > c e}8 | r8 o3 {a > d f}8 r8 o3 {> d e g+}8 r8 o3 {a > c e}8 r8 o3 {a > c e}8 |   ; 9-10
+r8 o3 {b > d g}8 r8 o3 {b > d g}8 r8 o3 {a > d f}8 r8 o3 {a > d f}8 | r8 o3 {b > e g}8 r8 o3 {b > e g}8 r8 o3 {a > c e}8 r8 o3 {a > c e}8 |   ; 11-12
+r8 o3 {b > d g}8 r8 o3 {b > d g}8 r8 o3 {a > d f}8 r8 o3 {a > d f}8 | r8 o3 {> c e g}8 r8 o3 {b > d g}8 r8 o3 {a > c e}8 r8 o3 {a > c e}8 |   ; 13-14
+r8 o3 {a > d f}8 r8 o3 {a > d f}8 r8 o3 {b > d g}8 r8 o3 {b > d g}8 | r8 o3 {a > c e}8 r8 o3 {a > c e}8 r8 o3 {a > c e}8 r8 o3 {a > c e}8 |   ; 15-16
+
+[triangle]
+o2 a4 r4 o2 e4 r4 | o3 d4 r4 o2 a4 r4 |   ; 1-2
+o2 a4 r4 o2 e4 r4 | o2 f4 r4 o2 e4 r4 |   ; 3-4
+o3 c4 r4 o2 g4 r4 | o3 d4 r4 o2 a4 r4 |   ; 5-6
+o2 g4 r4 o3 d4 r4 | o3 c4 r4 o2 a4 r4 |   ; 7-8
+o2 a4 o2 e4 o2 a4 o2 e4 | o3 d4 o2 e4 o2 a4 o2 e4 |   ; 9-10
+o2 g4 o3 d4 o3 d4 o2 a4 | o2 e4 o2 b4 o2 a4 o2 e4 |   ; 11-12
+o2 g4 o3 d4 o3 d4 o2 a4 | o3 c4 o2 g4 o2 a4 o2 e4 |   ; 13-14
+o3 d4 o2 a4 o2 g4 o3 d4 | o2 a4 o2 e4 o2 a4 o2 e4 |   ; 15-16
+
+[noise]
+v9 x8 h8 s8 h8 k8 h8 s8 h8 | k8 h8 s8 h8 k8 h8 s8 h8 |   ; 1-2
+k8 h8 s8 h8 k8 h8 s8 h8 | k8 h8 s8 h8 k8 h8 s8 h8 |   ; 3-4
+k8 h8 s8 h8 k8 h8 s8 h8 | k8 h8 s8 h8 k8 h8 s8 h8 |   ; 5-6
+k8 h8 s8 h8 k8 h8 s8 h8 | k8 h8 s8 h8 s8 s8 s16 s16 s8 |   ; 7-8
+x8 h8 s8 k8 k8 h8 s8 h8 | k8 h8 s8 k8 k8 h8 s8 h8 |   ; 9-10
+k8 h8 s8 k8 k8 h8 s8 h8 | k8 h8 s8 k8 k8 h8 s8 h8 |   ; 11-12
+k8 h8 s8 k8 k8 h8 s8 h8 | k8 h8 s8 k8 k8 h8 s8 h8 |   ; 13-14
+k8 h8 s8 k8 k8 h8 s8 h8 | k8 h8 s8 k8 x8 s8 s8 s8 |   ; 15-16
+
