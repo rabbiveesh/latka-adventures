@@ -43,6 +43,7 @@ def tr_mml(bar, k):
             i = j; continue
         out.append(c); i += 1
     return ''.join(out)
+BPM = 200  # one tempo for the whole medley: the briskest of the tunes (Oy Chanukah)
 FILL = 'k8 s16 s16 s8 s8 k8 s8 s16 s16 s8'
 def sections(text):
     secs, cur = [], ['', []]
@@ -87,7 +88,7 @@ for lid, f, pick, semi in TUNES:
                 got.append(b)
             res += lines[0] + '\n' + ('| ' if name == 'chords' else '') + ' | '.join(got) + ' |\n\n'
         elif name == 'song':
-            fix = lambda l: re.sub(r'^key\s*=.*', 'key = ' + ('A' if semi in (0, 4) or lid == 'donut' else 'C'), re.sub(r'^loop\s*=.*', 'loop = yes', l))
+            fix = lambda l: re.sub(r'^key\s*=.*', 'key = ' + ('A' if semi in (0, 4) or lid == 'donut' else 'C'), re.sub(r'^bpm\s*=.*', f'bpm = {BPM}', re.sub(r'^loop\s*=.*', 'loop = yes', l)))
             res += '\n'.join(fix(l) for l in lines) + '\n'
         else:
             res += '\n'.join(lines) + '\n'
