@@ -31,3 +31,8 @@ for level in sorted((root / 'levels').iterdir()):
     wasm = (pkg / lid / f'{lid}_bg.wasm').read_bytes()
     (out / 'band-wasm.js').write_text('window.BAND_WASM_GZ="' + base64.b64encode(gzip.compress(wasm, 9)).decode() + '";\n')
     print(f'{lid}: {len(wasm) // 1024} KB wasm', file=sys.stderr)
+
+# The title screen's band: the Al HaNissim level's (it can swap loops at a bar line), playing the medley.
+(dist / 'title-band.js').write_text((pkg / 'bars' / 'bars.js').read_text())
+wasm = (pkg / 'bars' / 'bars_bg.wasm').read_bytes()
+(dist / 'title-wasm.js').write_text('window.TITLE_WASM_GZ="' + base64.b64encode(gzip.compress(wasm, 9)).decode() + '";\n')

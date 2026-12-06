@@ -11,6 +11,9 @@ html, body { margin: 0; height: 100%; background: #0c0b1d; overflow: hidden; tou
 #c { position: fixed; inset: 0; width: 100vw; height: 100dvh; object-fit: contain; image-rendering: pixelated; display: block; }
 </style>
 <script src="levels.js"></script>
+<script src="title-band.js"></script>
+<script src="title-wasm.js"></script>
+<script src="medley.js"></script>
 </head>
 <body>
 <canvas id="c" width="384" height="224"></canvas>
@@ -125,6 +128,37 @@ cv.addEventListener('pointerdown', e => {
   const px = (e.clientX - r.left - (r.width - W * s) / 2) / s, py = (e.clientY - r.top - (r.height - H * s) / 2) / s;
   LEVELS.forEach((l, i) => { const { x, y } = cardAt(i); if (px >= x && px < x + CW && py >= y && py < y + CH) { sel = i; go(i); } });
 });
+// The title music: a medley, four bars of each level's tune in turn (scripts/medley.py), on the
+// Al HaNissim level's band, which swaps loops at a bar line. Starts on the first key or tap.
+let music = null, muted = false;
+async function startMusic() {
+  if (music || !window.TITLE_WASM_GZ || !window.MEDLEY) return;
+  music = { ctx: new (window.AudioContext || window.webkitAudioContext)() };
+  try {
+    const gz = Uint8Array.from(atob(window.TITLE_WASM_GZ), c => c.charCodeAt(0));
+    const w = new Uint8Array(await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+    await wasm_bindgen({ module_or_path: w });
+    const M = window.MEDLEY, B4 = Uint32Array.from([1, 2, 3, 4]);
+    const band = new wasm_bindgen.Band(music.ctx.sampleRate, 3, M[0].text, B4); band.set_heat(5);
+    let cur = 0, queued = -1;
+    const gain = music.ctx.createGain(); gain.gain.value = 0.7; gain.connect(music.ctx.destination);
+    const node = music.ctx.createScriptProcessor(2048, 0, 2);
+    node.onaudioprocess = e => {
+      const l = e.outputBuffer.getChannelData(0), r = e.outputBuffer.getChannelData(1);
+      try {
+        const c = band.clock(), serial = c[6], bar = c[5];
+        if (serial > cur) cur = serial;
+        if (serial === cur && bar % 4 === 3 && queued !== cur) { queued = cur; band.set_loop(M[(cur + 1) % M.length].text, B4); }
+        band.fill(l, r);
+        if (muted) { l.fill(0); r.fill(0); }
+      } catch (err) { l.fill(0); r.fill(0); }
+    };
+    node.connect(gain); music.node = node;
+    await music.ctx.resume();
+  } catch (err) { console.warn(err); }
+}
+addEventListener('keydown', e => { if (e.code === 'KeyM') muted = !muted; startMusic(); }, true);
+addEventListener('pointerdown', () => startMusic(), true);
 let last = performance.now();
 function frame(now) { const dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt; cheer = Math.max(0, cheer - dt * 0.5); draw(); requestAnimationFrame(frame); }
 (document.fonts ? document.fonts.load('8px "Press Start 2P"') : Promise.resolve()).finally(() => requestAnimationFrame(frame));
