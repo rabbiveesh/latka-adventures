@@ -144,6 +144,43 @@ fn one_shot(text: &str, rate: u32, seed: u32) -> Result<Engine, JsValue> {
 #[wasm_bindgen]
 pub struct Band { parts: Vec<Part>, main: usize, rate: u32, seed: u32, heat: u32, wave: Wavetable, t: u64, buf: Vec<Frame>, log: Vec<f64>, logging: bool, tagged: bool }
 
+/// The tune with Veesh's tag between choruses: each pass plays the 16 bars, then the tag's first
+/// four (the held last bar left off, the tune's top is where it lands), then round again.
+fn with_tag(tune: &str, tag: &str) -> String {
+    fn sections(text: &str) -> Vec<(String, Vec<&str>)> {
+        let mut out: Vec<(String, Vec<&str>)> = vec![(String::new(), Vec::new())];
+        for line in text.lines() {
+            let t = line.trim_start();
+            if t.starts_with('[') && t.contains(']') {
+                out.push((t[1..t.find(']').unwrap()].to_string(), vec![line]));
+            } else {
+                out.last_mut().unwrap().1.push(line);
+            }
+        }
+        out
+    }
+    let tag_secs = sections(tag);
+    let tag_bars = |name: &str| -> Vec<String> {
+        let lines = &tag_secs.iter().find(|(n, _)| n == name).expect("tag section").1;
+        let body: Vec<&str> = lines[1..].iter().map(|l| l.split(';').next().unwrap()).collect();
+        body.join(" ").split('|').map(|b| b.trim().to_string()).filter(|b| !b.is_empty()).take(4).collect()
+    };
+    let mut out = String::new();
+    for (name, lines) in sections(tune) {
+        let mut lines: Vec<String> = lines.iter().map(|l| l.to_string()).collect();
+        if ["chords", "pulse1", "pulse2", "triangle", "noise"].contains(&name.as_str()) {
+            let mut bars = tag_bars(&name);
+            // the tag's last note ties into its held bar: here it stops at the bar line
+            if let Some(last) = bars.last_mut() { *last = last.replace("e2&e1", "e2"); }
+            let line = if name == "chords" { format!("| {} |   ; the tag", bars.join(" | ")) } else { format!("{} |   ; the tag", bars.join(" | ")) };
+            let at = lines.iter().rposition(|l| !l.trim().is_empty()).map_or(lines.len(), |i| i + 1);
+            lines.insert(at, line);
+        }
+        for l in lines { out.push_str(&l); out.push('\n'); }
+    }
+    out
+}
+
 impl Band {
     fn e(&mut self) -> &mut Engine { &mut self.parts[self.main].e }
     fn gains_to(e: &mut Engine, g: &[f32; 12]) {
@@ -156,7 +193,7 @@ impl Band {
     /// `intro`: open with the tag (else the tune from the top).
     #[wasm_bindgen(constructor)]
     pub fn new(rate: u32, seed: u32, intro: bool) -> Result<Band, JsValue> {
-        let file = SongFile::parse(TUNE).map_err(|e| JsValue::from_str(&e.to_string()))?;
+        let file = SongFile::parse(&with_tag(TUNE, TAG)).map_err(|e| JsValue::from_str(&e.to_string()))?;
         let config = EngineConfig { seed: seed as u64, horns: Horns::ALL, drift_bpm: 0.0, ..EngineConfig::default() };
         let mut e = Engine::with_config(&file, rate, config).map_err(|e| JsValue::from_str(&e))?;
         e.tap(true);
@@ -290,3 +327,14 @@ impl Band {
     }
 }
 
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn the_tag_goes_between_choruses() {
+        let text = super::with_tag(super::TUNE, super::TAG);
+        let file = bandstand::live::SongFile::parse(&text).expect("parses");
+        let e = bandstand::live::Engine::with_config(&file, 48000, Default::default()).expect("builds");
+        assert_eq!(e.shape().bars, 20, "16 bars of tune + 4 of tag");
+    }
+}
