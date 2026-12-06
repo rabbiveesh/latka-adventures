@@ -1,0 +1,667 @@
+<title>Bar by Bar</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@400;600&display=swap">
+<style>
+:root { --bg: #10122a; --ink: #ecebf7; --muted: #a6a8c8; --line: #3a3a6a; --gold: #ffd84a; --panel: #1a1c3a; }
+:root[data-theme="light"] { --bg: #10122a; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 "Inter", system-ui, sans-serif; margin: 0; }
+.wrap { max-width: 900px; margin: 0 auto; padding: 18px max(16px, env(safe-area-inset-left, 0px)) 40px; display: grid; gap: 16px; }
+h1 { font: 16px/1.4 "Press Start 2P", monospace; color: var(--gold); margin: 0; }
+.lede { color: var(--muted); margin: 0; }
+#box { position: relative; width: 100%; aspect-ratio: 384 / 224; background: #000; border-radius: 8px; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+#touch { position: absolute; inset: 0; display: none; }
+body.touch #touch { display: block; }
+#touch div { position: absolute; bottom: 0; height: 60%; }
+#tl { left: 0; width: 20%; } #tr { left: 20%; width: 20%; } #tc { left: 42%; width: 19%; } #tw { left: 61%; width: 19%; } #tj { right: 0; width: 20%; }
+#touch div::after { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); font: 10px "Press Start 2P", monospace; color: rgba(255,255,255,.35); }
+#tc::after { content: 'HOLD'; } #tw::after { content: 'HOLD'; } #tj::after { content: 'JUMP'; }
+#touch div.on { background: rgba(255,255,255,.06); }
+#err { color: #ff9b8a; font: 13px/1.4 monospace; white-space: pre-wrap; }
+.notes { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; }
+.notes h2 { font: 600 15px/1.3 "Inter", sans-serif; margin: 0; color: var(--gold); }
+.notes p, .notes ul { margin: 0; color: var(--ink); }
+.notes ul { padding-left: 20px; }
+kbd { font: 12px monospace; border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; }
+
+#fs { justify-self: start; font: 12px/1 "Press Start 2P", monospace; color: #1b1d3a; background: #ffc66b; border: 0; border-radius: 6px; padding: 10px 14px; cursor: pointer; }
+#fsx { display: none; position: absolute; top: max(8px, env(safe-area-inset-top, 0px)); right: max(8px, env(safe-area-inset-right, 0px)); z-index: 3; font: 14px/1 monospace; color: #fff; background: rgba(0,0,0,.45); border: 1px solid rgba(255,255,255,.4); border-radius: 6px; padding: 8px 11px; }
+body.full { overflow: hidden; overscroll-behavior: none; touch-action: none; }
+body.full #box { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100dvh !important; max-width: none !important; aspect-ratio: auto !important; border-radius: 0 !important; z-index: 1000; background: #000; }
+body.full canvas { object-fit: contain; }
+body.full #fsx { display: block; }
+body.full.touch #touch { display: block; }
+
+#pad { display: none; }
+body.full #box { display: flex; flex-direction: column; }
+body.full canvas { flex: 1; min-height: 0; height: auto; }
+@media (orientation: portrait) {
+  body.full #pad { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr 1.2fr; gap: 12px; height: 34vh; padding: 14px 14px max(18px, env(safe-area-inset-bottom, 0px)); background: #0b0a16; }
+  body.full #touch { display: none !important; }
+}
+#pad button { font: 13px/1 "Press Start 2P", monospace; color: #fff; background: rgba(255,255,255,.08); border: 2px solid rgba(255,255,255,.3); border-radius: 16px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+#pad button.on { background: rgba(255,255,255,.28); }
+h2 { font: 600 15px/1.3 "Inter", sans-serif; margin: 0; color: var(--gold); }
+video { width: 100%; border-radius: 8px; background: #000; display: block; }
+  .cap { margin: 14px 0 6px; opacity: .8; }
+</style>
+
+
+<div class="wrap">
+  <h1>Al HaNissim (bar by bar)</h1>
+  <p class="lede">The rooftops of Jerusalem at night. The tune is in pieces all over the roofs: each glowing card is one bar of it, and the band plays only the bars you've found, looped in the order you found them. The melody is also the floor: over every gap, the notes of the bar playing now are written into the air as stepping stones, high notes high. Your buddy is Kinny, a little harp: Space makes the band hold the bar it's playing, so its stones stay put. Find all sixteen and the band finally plays the tune the right way round, and the gate opens.</p>
+  <h2>The run, over the roofs</h2>
+  <p class="cap">Meet Kinny, grab bars 7, 3, 12, 1, 9 and hear them loop in that order. Ride the first bridge, climb the chimneys, take the roofs (bridge B climbs to them), cross the two-bar bridge, find the golden note in the chimney, then wait for bar 14 to come round, have Kinny hold it, and climb its high notes to the ledge. The same again at the last bridge, where bar 16 hangs. All sixteen: the band plays the tune the right way round and the gate opens. 52 seconds.</p>
+  <video src="bars-bhg.mp4" controls playsinline preload="metadata"></video>
+  <p class="cap">The street way: under the roofs through the arcade, then the long way under the high ledge over three pits. Only the last bridge needs Kinny. 43 seconds.</p>
+  <video src="bars-bl.mp4" controls playsinline preload="metadata"></video>
+  <h2>Play it</h2>
+  <p class="cap"><kbd>←</kbd> <kbd>→</kbd> run, <kbd>↑</kbd> jump, <kbd>Space</kbd> Kinny holds this bar (again to let go), <kbd>R</kbd> back to the last lamp, <kbd>M</kbd> mute. On a phone: the bottom of the screen is left, right, hold, hold, jump.</p>
+  <button id="fs" type="button">⛶ Full screen</button>
+  <div id="box">
+    <button id="fsx" type="button" aria-label="Leave full screen">✕</button>
+    <canvas id="c" width="384" height="224"></canvas>
+    <div id="touch"><div id="tl"></div><div id="tr"></div><div id="tc"></div><div id="tw"></div><div id="tj"></div></div>
+    <div id="pad"><button type="button" data-k="l" aria-label="Left">◀</button><button type="button" data-k="r" aria-label="Right">▶</button><button type="button" data-k="c">HOLD</button><button type="button" data-k="c">HOLD</button><button type="button" data-k="j">JUMP</button></div>
+  </div>
+  <div id="err"></div>
+  <div class="notes">
+    <h2>How it's built</h2>
+    <ul id="notes">
+      <li><b>The loop is only your bars, in the order you grabbed them.</b> Bandstand gets a song made of just those bars (the page cuts them out of the .song, chords and all) and swaps it in on the next bar line, so the jumps are clean and the band follows the new chords. With no bars it vamps with the melody silent. Grab 7, then 3, then 12, and that's the tune for now. The strip at the top shows the loop, and the bar playing is lit.</li>
+      <li><b>The melody is the floor.</b> Over each gap there's a note bridge 8 tiles wide, one tile per eighth note. As each bar plays, its notes are written across the gap in time, about as fast as you run, a stone per note, high notes high. A stone stays until the next bar writes over it, and if you're standing on it, it lifts or drops you with the tune.</li>
+      <li><b>Kinny</b> is a little harp, found at the start. Space makes the band hold the bar it's on (it loops just that bar) until you press it again, so its stones stay put. Bars 10 and 14 open on the top note (the high D), so the two high bridges are written right to left: wait for one of them to come round, hold it, and climb its high end. The last bridge always needs this, so the buddy is what finishes the level.</li>
+      <li><b>All sixteen:</b> the band switches to the real order 1-16 with a shout chorus and the gate opens. At the gate the band stops on a bar line and plays a short tag.</li>
+      <li><b>The checklist:</b> fork 1 is the roofs (bridge B climbs to them) or the street through the arcade. Fork 2 is a high bridge (Kinny holds a high bar) or the long way under it over three pits. The two gadgets working on each other are the note bridges and the hold. Deaths are falling into the street pits and gaps, with a lamp every 15-20 seconds. The secret is a loose brick in a chimney, with the golden note behind it. The cards for bars 10, 13 and 2 are on both roads. The bot wins both ways in 43-52 seconds with no deaths.</li>
+      <li><b>The tune</b> is Al HaNissim (Dov Frimer), read off the lead sheet you sent: A minor, quarter = 138, the two 8-bar halves once each (the sheet repeats each), swung. The ending tag is the last line once more into a big A minor.</li></ul>
+  </div>
+</div>
+
+<script>/*GLUE*/</script>
+<script src="band-wasm.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const cv = $('c'), g = cv.getContext('2d');
+const W = 384, H = 224, T = 16;
+g.imageSmoothingEnabled = false;
+function showErr(e) { $('err').textContent += String(e && e.stack || e) + '\n'; }
+window.addEventListener('error', e => showErr(e.error || e.message));
+
+// ---------- sprites from ASCII grids ----------
+function sprite(rows, pal) {
+  const c = document.createElement('canvas'); c.width = rows[0].length; c.height = rows.length;
+  const x = c.getContext('2d');
+  rows.forEach((r, y) => [...r].forEach((ch, i) => { if (pal[ch]) { x.fillStyle = pal[ch]; x.fillRect(i, y, 1, 1); } }));
+  return c;
+}
+const LATKE_PAL = { o: '#6e3f0f', L: '#d9a441', l: '#a86f22', y: '#f2cf6e', w: '#fff', k: '#1a1020', m: '#5a2a0a' };
+const LATKE = sprite([
+  '....oooooooo....',
+  '..ooLLyyyLLLoo..',
+  '.oLLyLLlLLLLLLo.',
+  'oLLLLLLLLLlLLLLo',
+  'oLlLwwLLLLwwLLLo',
+  'oLLLwkLLLLwkLlLo',
+  'oLLLLLLLLLLLLLLo',
+  'oLlLLLLmmmmLLLLo',
+  '.oLLLLLLmmLLLlo.',
+  '..ooLLlLLLLLoo..',
+  '....oooooooo....',
+], LATKE_PAL);
+const LATKE_BLINK = sprite([
+  '....oooooooo....',
+  '..ooLLyyyLLLoo..',
+  '.oLLyLLlLLLLLLo.',
+  'oLLLLLLLLLlLLLLo',
+  'oLlLLLLLLLLLLLLo',
+  'oLLLkkLLLLkkLlLo',
+  'oLLLLLLLLLLLLLLo',
+  'oLlLLLLmmmmLLLLo',
+  '.oLLLLLLmmLLLlo.',
+  '..ooLLlLLLLLoo..',
+  '....oooooooo....',
+], LATKE_PAL);
+// ---------- band ----------
+let ctx = null, node = null, band = null, muted = false, clk = null;
+const curBand = () => band;
+async function startAudio() {
+  if (ctx) { await ctx.resume(); return; }
+  ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const gain = ctx.createGain(); gain.gain.value = 0.8; gain.connect(ctx.destination);
+  node = ctx.createScriptProcessor(4096, 0, 2);
+  node.onaudioprocess = e => {
+    const l = e.outputBuffer.getChannelData(0), r = e.outputBuffer.getChannelData(1);
+    const b = curBand();
+    if (!b) { l.fill(0); r.fill(0); return; }
+    try {
+      b.fill(l, r);
+      if (muted) { l.fill(0); r.fill(0); }
+      const c = b.clock();
+      if (clk && clk.song !== c[7]) clk.prevSong = clk.song;
+      clk = { beat: c[0], bpb: c[1], bpm: c[2], finale: c[3] > 0, bar: c[5], song: c[7], prevSong: clk ? clk.prevSong : 0, end: e.playbackTime + e.outputBuffer.duration };
+    } catch (err) { l.fill(0); r.fill(0); band = null; showErr(err); }
+  };
+  node.connect(gain);
+  await ctx.resume();
+  try {
+    await wasm_bindgen({ module_or_path: await gunzip(window.BAND_WASM_GZ) });
+    band = new wasm_bindgen.Band(ctx.sampleRate, 3, loopText(), loopBars());
+  } catch (err) { showErr(err); }
+}
+async function gunzip(b64) {
+  const gz = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+  return new Uint8Array(await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+}
+let fakeT = 0;
+/** What's heard now: bar (absolute), beat in bar, beats per bar, finale. */
+function heard() {
+  if (window.HEARD) return window.HEARD();
+  if (clk && ctx) {
+    let beat = clk.beat - (clk.end - ctx.currentTime) * clk.bpm / 60, bar = clk.bar, song = clk.song;
+    while (beat < 0) { beat += clk.bpb; bar--; song = clk.prevSong; }
+    return { bar, beat, bpb: clk.bpb, finale: clk.finale, bpm: clk.bpm, song };
+  }
+  return fakeHeard();
+}
+const bandHit = () => { const b = curBand(); if (b) b.hit(); };
+// ---------- input ----------
+const keys = {};
+const KEYMAP = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'j', KeyW: 'j', KeyZ: 'j', Space: 'c', KeyC: 'c', KeyX: 'c' };
+addEventListener('keydown', e => {
+  if (KEYMAP[e.code]) { keys[KEYMAP[e.code]] = true; e.preventDefault(); onAny(); }
+  if (e.code === 'KeyR' && game.state === 'play') die('restart');
+  if (e.code === 'KeyM') muted = !muted;
+  if (e.code === 'Enter') onAny();
+});
+addEventListener('keyup', e => { if (KEYMAP[e.code]) keys[KEYMAP[e.code]] = false; });
+const touchKeys = { tl: 'l', tr: 'r', tc: 'c', tw: 'c', tj: 'j' };
+const touches = new Map();
+function touchUpdate() {
+  const on = { l: false, r: false, j: false, c: false };
+  for (const k of touches.values()) on[k] = true;
+  Object.assign(keys, on);
+  for (const [id, k] of Object.entries(touchKeys)) $(id).classList.toggle('on', on[k]);
+}
+for (const id of Object.keys(touchKeys)) {
+  const el = $(id);
+  el.addEventListener('touchstart', e => { e.preventDefault(); for (const t of e.changedTouches) touches.set(t.identifier, touchKeys[id]); touchUpdate(); onAny(); }, { passive: false });
+}
+$('touch').addEventListener('touchmove', e => {
+  e.preventDefault();
+  for (const t of e.changedTouches) {
+    const el = document.elementFromPoint(t.clientX, t.clientY);
+    if (el && touchKeys[el.id]) touches.set(t.identifier, touchKeys[el.id]); else touches.delete(t.identifier);
+  }
+  touchUpdate();
+}, { passive: false });
+const touchEnd = e => { for (const t of e.changedTouches) touches.delete(t.identifier); touchUpdate(); };
+$('touch').addEventListener('touchend', touchEnd); $('touch').addEventListener('touchcancel', touchEnd);
+if (matchMedia('(pointer: coarse)').matches || new URLSearchParams(location.search).get('touch') === '1') document.body.classList.add('touch');
+cv.addEventListener('mousedown', () => onAny());
+
+
+// ---------- the tune, bar by bar ----------
+// Al HaNissim's level (Veesh 2026-12-05): Dov Frimer's tune from the lead sheet Veesh sent (16 bars).
+// The band plays only the bars you've collected, looped in the order you collected them (out of
+// order on purpose); with none it vamps with the melody silent. Over each gap a NOTE BRIDGE: the
+// melody of the bar sounding now is written into the air an eighth at a time, a stone per note,
+// its height the pitch, left to right across the gap in one bar (about running speed); a stone
+// stays until the next bar writes over its eighth (a rest wipes it). Kinny the harp (the buddy)
+// holds the bar: the band repeats it till you let go, so its stones stay. All 16: the band plays
+// the tune in the right order, a shout chorus, and the gate opens.
+// Build a song of only the given bars (1-based, in that order) from a .song text. `mute`: the
+// melody's bars become rests (the band waiting for you).
+const BAR_SECTIONS = ['chords', 'pulse1', 'pulse2', 'triangle', 'noise'];
+function sliceSong(text, bars, mute = false) {
+  const secs = []; let cur = { name: '', lines: [] };
+  for (const raw of text.split('\n')) {
+    const m = raw.match(/^\s*\[(\w+)\]/);
+    if (m) { secs.push(cur); cur = { name: m[1], lines: [raw] }; continue; }
+    cur.lines.push(raw);
+  }
+  secs.push(cur);
+  let out = '';
+  for (const s of secs) {
+    if (!BAR_SECTIONS.includes(s.name)) { out += s.lines.join('\n') + '\n'; continue; }
+    const body = s.lines.slice(1).map(l => l.split(';')[0]).join(' ');
+    const all = body.split('|').map(b => b.trim()).filter(b => b);
+    const head = s.name === 'chords' ? '' : (all[0].match(/^((?:[v@]\S+\s+)*)/)[1] || '');
+    const pick = bars.map(n => {
+      let b = all[n - 1].replace(/^((?:[v@]\S+\s+)*)/, '').replace(/&\s*$/, '');
+      if (mute && s.name === 'pulse1') b = 'r1';
+      return b;
+    });
+    out += s.lines[0] + '\n' + (s.name === 'chords' ? '| ' : head) + pick.join(' | ') + ' |\n\n';
+  }
+  return out;
+}
+
+
+const OY = "; Al HaNissim (Dov Frimer), from the lead sheet in A minor Veesh sent (playjewishmusic.com), quarter = 138.\n; The sheet repeats each 8-bar half; here the 16 bars once (the level loops them). Each line ends with its bar numbers.\n\n[song]\ntitle = Al HaNissim (Dov Frimer)\nbpm = 138\nswing = 0.3\nkey = A\nloop = yes\nmeter = 4/4\n\n[chords]\n| Am | Dm | F | E7 |   ; 1-4\n| Am | Dm | F Em | Am |   ; 5-8\n| Am | G | Em | F Am |   ; 9-12\n| Am | G | Em | Am |   ; 13-16\n\n[instruments]\nbrass    : vol 9 12 14 15 15 14 13 | duty 0 1 2 | pitch -1 -0.5 -0.25 0 | vib delay=14 depth=14 speed=5.5   ; a trumpet: swell, scoop, late vibrato\nclarinet : vol 10 12 13 | duty 1 | vib delay=10 depth=18 speed=5                ; woody, narrow, a warm vibrato\nbanjo    : vol 15 10 7 5 4 3 2 2 1 | duty 2 1 | pitch +0.25 0                ; a banjo: bright, gone in a flash\ntuba     : vol 15 13 12 11 | pitch -0.5 0                                     ; an oom-pah tuba (on the triangle)\nbrushes  : kick decay=3 click=0.1 | snare decay=6 period=6 tone=150 body=1 | hat decay=0.6 period=3 ; brushes\npulse1 = default clarinet brass\npulse2 = default banjo\ntriangle = default tuba\nnoise = default brushes\nbossa.pulse1 = clarinet\nsamba.pulse1 = brass\nsamba.pulse2 = banjo\n\n[pulse1]\nv12 @1 o4 a4 g4 e4 c4 | o4 d8 d4 c8 o3 a4 b4 | o4 c8 c4 c8 d4 c4 | o4 e8 e4 e8 f4 e8 e8 |   ; 1-4\no4 a8 a8 a8 g8 e4 d8 c8 | o4 d8 d8 d8 c8 o3 a4 b4 | o4 c8 c8 c8 c8 d8 c8 o3 b8 g8 | o3 a1 |   ; 5-8\no4 a4 b4 o5 c4 o4 a4 | o5 d8 d4 c8 o4 b4 g4 | o4 g8 g4 a8 b4 g4 | o4 a8 a4 b8 o5 c4 o4 a8 e8 |   ; 9-12\no4 a8 a8 a8 b8 o5 c4 o4 a8 a8 | o5 d8 d8 d8 c8 o4 b4 g4 | o4 g8 g8 g8 g8 g8 a8 b8 g8 | o4 a1 |   ; 13-16\n\n[pulse2]\nv7 @2 r4 o4 {e a > c}8 r8 r4 o4 {e a > c}8 r8 | r4 o4 {d f a}8 r8 r4 o4 {d f a}8 r8 | r4 o4 {c f a}8 r8 r4 o4 {c f a}8 r8 | r4 o4 {d g+ b}8 r8 r4 o4 {d g+ b}8 r8 |   ; 1-4\nr4 o4 {e a > c}8 r8 r4 o4 {e a > c}8 r8 | r4 o4 {d f a}8 r8 r4 o4 {d f a}8 r8 | r4 o4 {c f a}8 r8 r4 o4 {e g b}8 r8 | r4 o4 {e a > c}8 r8 r4 o4 {e a > c}8 r8 |   ; 5-8\nr4 o4 {e a > c}8 r8 r4 o4 {e a > c}8 r8 | r4 o4 {d g b}8 r8 r4 o4 {d g b}8 r8 | r4 o4 {e g b}8 r8 r4 o4 {e g b}8 r8 | r4 o4 {c f a}8 r8 r4 o4 {e a > c}8 r8 |   ; 9-12\nr4 o4 {e a > c}8 r8 r4 o4 {e a > c}8 r8 | r4 o4 {d g b}8 r8 r4 o4 {d g b}8 r8 | r4 o4 {e g b}8 r8 r4 o4 {e g b}8 r8 | r4 o4 {e a > c}8 r8 r4 o4 {e a > c}8 r8 |   ; 13-16\n\n[triangle]\no2 a4 r4 o2 e4 r4 | o3 d4 r4 o2 a4 r4 | o2 f4 r4 o3 c4 r4 | o2 e4 r4 o2 b4 r4 |   ; 1-4\no2 a4 r4 o2 e4 r4 | o3 d4 r4 o2 a4 r4 | o2 f4 r4 o2 e4 r4 | o2 a4 r4 o2 e4 r4 |   ; 5-8\no2 a4 r4 o2 e4 r4 | o2 g4 r4 o3 d4 r4 | o2 e4 r4 o2 b4 r4 | o2 f4 r4 o2 a4 r4 |   ; 9-12\no2 a4 r4 o2 e4 r4 | o2 g4 r4 o3 d4 r4 | o2 e4 r4 o2 b4 r4 | o2 a4 r4 o2 e4 r4 |   ; 13-16\n\n[noise]\nv9 x8 h8 s8 h8 k8 h8 s8 h8 | k8 h8 s8 h8 k8 h8 s8 h8 | k8 h8 s8 h8 k8 h8 s8 h8 | k8 h8 s8 h8 k8 h8 s8 h8 |   ; 1-4\nk8 h8 s8 h8 k8 h8 s8 h8 | k8 h8 s8 h8 k8 h8 s8 h8 | k8 h8 s8 h8 k8 h8 s8 h8 | k8 s16 s16 s8 s8 k8 s8 s16 s16 s8 |   ; 5-8\nx8 h8 s8 h8 k8 h8 s8 h8 | k8 h8 s8 h8 k8 h8 s8 h8 | k8 h8 s8 h8 k8 h8 s8 h8 | k8 h8 s8 h8 k8 h8 s8 h8 |   ; 9-12\nk8 h8 s8 h8 k8 h8 s8 h8 | k8 h8 s8 h8 k8 h8 s8 h8 | k8 h8 s8 h8 k8 h8 s8 h8 | k8 s16 s16 s8 s8 k8 s8 s16 s16 s8 |   ; 13-16\n";
+const NBARS = 16;
+// the melody as eighths: MIDI pitch (or null) per eighth, and which eighths start a note
+const MEL = (() => {
+  const sec = OY.split('[pulse1]')[1].split('[')[0];
+  const bars = sec.split('\n').map(l => l.split(';')[0]).join(' ').split('|').map(b => b.trim()).filter(b => b);
+  const NOTE = { c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, b: 11 };
+  return bars.slice(0, NBARS).map(b => {
+    const cells = [], starts = []; let oct = 4;
+    for (const tok of b.match(/o\d|[a-gr][+-]?\d*\.?&?/g) || []) {
+      if (tok[0] === 'o') { oct = +tok[1]; continue; }
+      const m = tok.match(/([a-gr])([+-]?)(\d*)(\.?)/);
+      let len = 8 / (+m[3] || 4); if (m[4]) len *= 1.5;
+      const p = m[1] === 'r' ? null : 12 * (oct + 1) + NOTE[m[1]] + (m[2] === '+' ? 1 : m[2] === '-' ? -1 : 0);
+      for (let i = 0; i < len; i++) { cells.push(p); starts.push(i === 0); }
+    }
+    return { cells: cells.slice(0, 8), starts: starts.slice(0, 8) };
+  });
+})();
+const BPM = +OY.match(/bpm = (\d+)/)[1], BAR_S = 4 * 60 / BPM;
+// the tune's range spread over three rows
+const LO = Math.min(...MEL.flatMap(m => m.cells.filter(p => p !== null))), HI = Math.max(...MEL.flatMap(m => m.cells.filter(p => p !== null)));
+// the loop: the order you collected them in (or Kinny's held bar)
+let order = [], held = 0;
+const playing = () => held ? [held] : order;
+const loopText = () => playing().length ? sliceSong(OY, playing()) : sliceSong(OY, [1], true);
+const loopBars = () => Uint32Array.from(playing().length ? playing() : [0]);
+// without the band (tests): the same loop on a clock of our own
+const fake = { order: [], start: 0, pending: null };
+function fakeHeard() {
+  const b = fakeT * BPM / 60, abs = Math.floor(b / 4);
+  if (fake.pending && abs >= fake.pending.at) { fake.order = fake.pending.order; fake.start = fake.pending.at; fake.pending = null; }
+  const n = fake.order.length;
+  return { bar: abs, beat: b % 4, bpb: 4, bpm: BPM, song: n ? fake.order[(abs - fake.start) % n] : 0 };
+}
+function newLoop() {
+  const bars = Array.from(loopBars());
+  fake.pending = { order: bars[0] ? bars : [], at: Math.floor(fakeT * BPM / 240) + 1 };
+  if (band) try { band.set_loop(loopText(), loopBars()); } catch (e) { showErr(e); }
+}
+
+// ---------- the level ----------
+const COLS = 230, ROWS = 14;
+const map = Array.from({ length: ROWS }, () => Array(COLS).fill(' '));
+const set = (x, y, ch) => { if (x >= 0 && x < COLS && y >= 0 && y < ROWS) map[y][x] = ch; };
+const box = (x0, x1, y0, y1, ch) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) set(x, y, ch); };
+const ground = (x0, x1, row) => box(x0, x1, row, ROWS - 1, '#');
+const things = { drops: [], lamps: [], cards: [], gold: null };
+const drop = (x, y) => things.drops.push({ x: x * T + 8, y: y * T + 8, got: false });
+const lamp = (x, row) => things.lamps.push({ x: x * T + 8, y: row * T });
+// a bar's card (two may carry the same bar, one on each road of a fork)
+const card = (n, x, row) => things.cards.push({ n, x: x * T + 8, y: row * T, got: false });
+// a note bridge: 8 tiles over a gap, one per eighth; `base`: the row of the lowest note (B3)
+const bridges = [];
+// `dir` -1: written right to left (so a bar's high opening lands at the far end)
+const bridge = (x, base, dir = 1) => bridges.push({ x: x * T, base, dir, cells: Array(8).fill(null), fresh: Array(8).fill(-9) });
+const rowOf = (br, p) => br.base - Math.round((p - LO) * 3 / (HI - LO));
+
+ground(0, 29, 10); box(0, 0, 0, 9, '#');
+lamp(2, 10);
+const KINNY_HOME = { x: 7 * T + 8, y: 10 * T };
+card(7, 10, 10); card(3, 14, 10);
+box(17, 18, 9, 9, '#'); card(12, 18, 9);
+box(21, 22, 8, 9, '#'); card(1, 22, 8);                 // on a chimney
+card(9, 26, 10);
+for (const x of [5, 12, 16, 20, 24, 28]) drop(x, 8);
+bridge(30, 10);                                         // A: teach it (30-37)
+// the market: a stair of chimneys, a pit
+ground(38, 55, 10); lamp(39, 10);
+box(42, 43, 8, 9, '#'); box(44, 45, 6, 9, '#'); box(46, 47, 4, 9, '#'); card(14, 47, 4);
+card(5, 53, 10); ground(58, 60, 10);                     // the pit 56-57
+for (const x of [42, 44, 46, 50, 54, 57]) drop(x, x === 46 ? 2 : x === 44 ? 4 : x === 42 ? 6 : 8);
+// FORK 1: bridge B up to the roofs (row 5), or down to the street and through the arcade
+bridge(61, 9);
+ground(69, 85, 5); box(69, 85, 6, 9, '#'); box(69, 85, 10, 11, ' ');
+card(10, 74, 5); card(13, 81, 5); for (const x of [70, 72, 76, 78, 83]) drop(x, 3);
+ground(61, 68, 12); box(61, 68, 10, 11, ' '); ground(69, 85, 12);
+box(72, 73, 11, 11, '#'); box(77, 78, 11, 11, '#'); box(82, 82, 11, 11, '#');   // stalls to hop
+card(10, 75, 12); card(13, 80, 12); for (const x of [64, 70, 76, 79, 84]) drop(x, 11);
+ground(86, 86, 11); ground(87, 100, 10); lamp(88, 10);  // up from the street, down from the roofs
+card(6, 91, 10); box(94, 95, 8, 9, '#'); card(4, 95, 8); card(8, 99, 10);
+for (const x of [90, 93, 97]) drop(x, 8);
+bridge(101, 10); bridge(109, 10);                       // C: two bars long
+ground(117, 135, 10); lamp(118, 10);
+card(11, 119, 10); box(122, 124, 7, 7, '#'); card(15, 123, 10);   // under an overhang
+box(126, 128, 8, 9, '#'); set(126, 9, 'f'); box(127, 128, 9, 9, ' ');   // a chimney with a loose brick: the golden note inside
+things.gold = { x: 128 * T + 8, y: 10 * T, got: false };
+for (const x of [118, 121, 127, 130, 134]) drop(x, x > 132 ? 6 : 6);
+// FORK 2: bridge E straight up to the high ledge (a high bar: wait for one, or Kinny holds it) or
+// the long way under it, over three pits
+box(133, 135, 8, 9, '#'); box(131, 132, 9, 9, '#');
+bridge(136, 9, -1);
+ground(144, 160, 4); box(144, 160, 5, 8, '#'); box(144, 160, 9, 11, ' ');
+card(2, 152, 4); for (const x of [146, 149, 155, 158]) drop(x, 2);
+ground(136, 143, 12); box(136, 143, 9, 11, ' '); ground(144, 160, 12);
+box(147, 148, 12, 13, ' '); box(152, 153, 12, 13, ' '); box(156, 157, 12, 13, ' ');   // the low road's pits
+card(2, 154, 11); for (const x of [139, 145, 150, 155, 159]) drop(x, 10);
+ground(161, 161, 11); ground(162, 175, 10); lamp(163, 10); box(171, 172, 9, 9, '#'); box(173, 175, 8, 9, '#');
+box(167, 168, 8, 9, '#'); for (const x of [165, 168, 171, 174]) drop(x, x === 168 ? 6 : 8);
+// the last bridge, up to the gate (row 3): only a high bar reaches it; bar 16 hangs over it
+bridge(176, 9, -1); card(16, 181, 4);
+ground(184, 229, 4); lamp(186, 4);
+const GATE = 200;
+box(GATE, GATE, 0, 3, 'G'); box(GATE + 1, 229, 0, 3, '#');
+for (const x of [189, 193, 197]) drop(x, 2);
+const solidCh = ch => ch === '#' || ch === 'G' && !game.open;
+function tileAt(px, py) { const x = Math.floor(px / T), y = Math.floor(py / T); if (x < 0 || x >= COLS || y < 0 || y >= ROWS) return ' '; return map[y][x]; }
+
+// ---------- the game ----------
+const game = { state: 'title', t: 0, deaths: 0, drops: 0, timer: 0, gold: false, shout: false, open: false };
+const P = { x: 3 * T + 8, y: 10 * T, vx: 0, vy: 0, w: 12, h: 11, ground: false, coyote: 0, buffer: 0, face: 1, jumpHeld: false, walk: 0, cHeld: false, on: null };
+const K = { x: KINNY_HOME.x, y: KINNY_HOME.y, found: false, trail: [], say: '', sayT: 0, bob: 0, face: -1 };
+let check = { x: P.x, y: P.y }, cam = 0, flash = 0, parts = [], winT = 0, heat = 0, now = { song: 0, beat: 0 };
+function say(text, secs = 2.2) { K.say = text; K.sayT = secs; }
+
+function onAny() {
+  if (game.state === 'title') { game.state = 'play'; startAudio().catch(showErr); }
+  else if (game.state === 'won' && winT > 3) location.reload();
+}
+function collides(x, y, w, h) {
+  for (let ty = Math.floor((y - h) / T); ty <= Math.floor((y - 0.01) / T); ty++)
+    for (let tx = Math.floor((x - w / 2) / T); tx <= Math.floor((x + w / 2 - 0.01) / T); tx++)
+      if (solidCh(tileAt(tx * T + 1, ty * T + 1))) return true;
+  return false;
+}
+// a note stone under (x, y): [bridge, cell, top]
+function stoneAt(x, y0, y1) {
+  for (const br of bridges) {
+    const i = Math.floor((x - br.x) / T);
+    if (i < 0 || i > 7 || br.cells[i] === null) continue;
+    const top = rowOf(br, br.cells[i]) * T;
+    if (y0 <= top + 0.5 && y1 >= top) return [br, i, top];
+  }
+  return null;
+}
+function die(why = 'restart') {
+  game.deaths++; game.why = why + ' at ' + (P.x / T).toFixed(1) + ',' + (P.y / T).toFixed(1);
+  for (let i = 0; i < 18; i++) parts.push({ x: P.x, y: Math.min(P.y, ROWS * T) - 6, vx: (Math.random() - .5) * 120, vy: -Math.random() * 160, t: .8, c: i % 2 ? '#9ac0ff' : '#d9a441' });
+  P.x = check.x; P.y = check.y; P.vx = 0; P.vy = 0; P.on = null;
+  K.trail = []; if (K.found) { K.x = P.x - 14; K.y = P.y; }
+  flash = 0.3;
+  if (why !== 'restart') say(['Off the beat! Again!', 'Wait for a good bar!', 'Hold me on a high one!'][game.deaths % 3], 2);
+}
+
+function update(dt) {
+  game.t += dt; fakeT += dt;
+  if (game.state === 'title') return;
+  const h = heard();
+  now = h;
+  updateBridges(h);
+  if (game.state === 'won') { winT += dt; updateParts(dt); updateKinny(dt); return; }
+  game.timer += dt;
+  const ax = (keys.r ? 1 : 0) - (keys.l ? 1 : 0);
+  if (ax) P.face = ax;
+  const max = 108, acc = P.ground ? 900 : 620;
+  if (ax) P.vx += ax * acc * dt; else P.vx -= Math.sign(P.vx) * Math.min(Math.abs(P.vx), (P.ground ? 1100 : 300) * dt);
+  P.vx = Math.max(-max, Math.min(max, P.vx));
+  if (keys.j && !P.jumpHeld) P.buffer = 0.12;
+  P.jumpHeld = keys.j;
+  P.buffer -= dt; P.coyote -= dt;
+  if (P.ground) P.coyote = 0.09;
+  if (P.buffer > 0 && P.coyote > 0) { P.vy = -300; P.buffer = 0; P.coyote = 0; P.ground = false; P.on = null; }
+  if (!keys.j && P.vy < -120) P.vy = -120;
+  P.vy = Math.min(P.vy + 900 * dt, 420);
+  if (keys.c && !P.cHeld && game.state === 'play') toggleHold();
+  P.cHeld = keys.c;
+  // standing on a stone: it carries you up or down with the tune (and drops you on a rest)
+  if (P.on) {
+    const [br, i] = P.on, j = Math.floor((P.x - br.x) / T);
+    if (j === i && br.cells[i] !== null) { const top = rowOf(br, br.cells[i]) * T; if (top < P.y) P.y = top; }
+  }
+  if (collides(P.x, P.y, P.w, P.h)) {
+    for (const [ox, oy] of [[0, -T], [-4, 0], [4, 0], [-8, 0], [8, 0], [0, -2 * T]]) if (!collides(P.x + ox, P.y + oy, P.w, P.h)) { P.x += ox; P.y += oy; break; }
+  }
+  const nx = P.x + P.vx * dt;
+  if (!collides(nx, P.y, P.w, P.h)) P.x = nx; else P.vx = 0;
+  const ny = P.y + P.vy * dt;
+  P.ground = false; P.on = null;
+  if (P.vy >= 0) {
+    let landed = null;
+    for (const ex of [P.x - P.w / 2 + 0.01, P.x, P.x + P.w / 2 - 0.01]) {
+      const ty = Math.floor(ny / T), ch = tileAt(ex, ny);
+      if (solidCh(ch)) landed = landed === null ? ty * T : Math.min(landed, ty * T);
+    }
+    for (const ex of [P.x - 4, P.x + 4]) {
+      const s = stoneAt(ex, P.y, ny);
+      if (s && (landed === null || s[2] <= landed)) { landed = s[2]; P.on = [s[0], s[1]]; }
+    }
+    if (landed !== null && ny >= landed) { P.y = landed; P.vy = 0; P.ground = true; }
+    else { P.y = ny; P.on = null; }
+  } else {
+    if (collides(P.x, ny, P.w, P.h)) { P.y = Math.floor((ny - P.h) / T + 1) * T + P.h; P.vy = 0; }
+    else P.y = ny;
+  }
+  if (Math.abs(P.vx) > 10 && P.ground) P.walk += dt * Math.abs(P.vx) / 9;
+  if (game.state === 'play' && P.y > ROWS * T + 20) return die('fell');
+
+  updateKinny(dt);
+  // pickups
+  for (const c of things.cards) if (!c.got && Math.abs(c.x - P.x) < 11 && Math.abs(c.y - 8 - (P.y - 6)) < 13) collect(c);
+  for (const d of things.drops) if (!d.got && Math.abs(d.x - P.x) < 10 && Math.abs(d.y - (P.y - 6)) < 11) { d.got = true; game.drops++; pop(d.x, d.y, '#ffd36b'); }
+  const G = things.gold;
+  if (G && !G.got && Math.abs(G.x - P.x) < 12 && Math.abs(G.y - 6 - (P.y - 6)) < 12) { G.got = true; game.gold = true; bandHit(); say('The golden note!', 2); for (let i = 0; i < 16; i++) parts.push({ x: G.x, y: G.y - 6, vx: (Math.random() - .5) * 120, vy: -Math.random() * 120, t: .8, c: i % 2 ? '#ffd700' : '#fff6c0' }); }
+  for (const l of things.lamps) if (Math.abs(l.x - P.x) < 14 && Math.abs(l.y - P.y) < 24 && check.x !== l.x) { check = { x: l.x, y: l.y }; l.flare = game.t; }
+  if (game.open && P.x > GATE * T + 4 && game.state === 'play') win();
+  const nh = Math.min(8, Math.floor(order.length / 2));
+  if (nh !== heat) { heat = nh; if (band) band.set_heat(heat); }
+  const target = P.x - W / 2 + P.face * 30;
+  cam += (target - cam) * Math.min(1, dt * 5);
+  cam = Math.max(0, Math.min(COLS * T - W, cam));
+  updateParts(dt);
+  flash = Math.max(0, flash - dt);
+}
+function collect(c) {
+  c.got = true;
+  for (const o of things.cards) if (o.n === c.n) o.got = true;   // its twin on the other road too
+  if (order.includes(c.n)) return;
+  order.push(c.n); held = 0;
+  for (let i = 0; i < 10; i++) parts.push({ x: c.x, y: c.y - 8, vx: (Math.random() - .5) * 90, vy: -40 - Math.random() * 80, t: .6, c: i % 2 ? '#fff3c0' : '#9ac0ff' });
+  if (order.length === NBARS) {
+    // all sixteen: the tune the right way round, and the gate
+    order = [...Array(NBARS).keys()].map(i => i + 1); game.open = true; bandHit();
+    newLoop(); if (band) band.shout(); game.shout = true;
+    say('All sixteen! Now in the RIGHT order!', 3);
+    for (let y = 3; y <= 6; y++) for (let i = 0; i < 6; i++) parts.push({ x: GATE * T + 8, y: y * T + 8, vx: (Math.random() - .5) * 80, vy: -Math.random() * 80, t: .7, c: '#ffd84a' });
+    return;
+  }
+  newLoop();
+  if (K.found && order.length === 1) say('Bar ' + c.n + '! Hear it? That\'s all we have.', 2.6);
+  else if (K.found && order.length > 1 && order[order.length - 1] < order[order.length - 2] && K.sayT < 0) say(['Bar ' + c.n + ' after ' + order[order.length - 2] + '? Sure, why not!', 'Out of order! I love it!', 'That\'s not how it goes...'][order.length % 3], 2);
+}
+function toggleHold() {
+  if (!K.found) return;
+  if (held) { held = 0; say('Let it go!', 1); }
+  else if (now.song) { held = now.song; say('Holding bar ' + held + '!', 1.4); }
+  else { say('Nothing to hold yet!', 1.2); return; }
+  newLoop();
+}
+function win() {
+  game.state = 'won'; winT = 0; bandHit(); if (band) band.end();
+  say('Al hanissim!', 3);
+  for (let i = 0; i < 30; i++) parts.push({ x: GATE * T, y: 4 * T, vx: (Math.random() - .5) * 140, vy: -60 - Math.random() * 120, t: 1.2, c: i % 2 ? '#ffd84a' : '#9ac0ff' });
+}
+function updateBridges(h) {
+  // write the sounding bar's eighth into every bridge
+  const e = Math.min(7, Math.floor(h.beat * 2)), m = h.song ? MEL[h.song - 1] : null;
+  const key = h.bar * 8 + e;
+  for (const br of bridges) {
+    if (br.lastKey === key) continue;
+    br.lastKey = key;
+    const p = m ? m.cells[e] : null, i = br.dir > 0 ? e : 7 - e;
+    if (br.cells[i] !== p || (m && m.starts[e])) br.fresh[i] = game.t;
+    br.cells[i] = p;
+  }
+}
+function updateKinny(dt) {
+  K.bob += dt; K.sayT -= dt;
+  if (!K.found) { if (Math.abs(P.x - K.x) < 30 && game.state === 'play') { K.found = true; bandHit(); say('I\'m Kinny! The tune\'s in pieces. Find the bars!', 2.8); setTimeout(() => { if (K.sayT < 0.2) say('Space: I hold the bar we\'re on.', 2.6); }, 3000); } return; }
+  K.trail.push({ x: P.x, y: P.y });
+  if (K.trail.length > 600) K.trail.shift();
+  const lag = 26, tgt = K.trail.length > lag ? K.trail[K.trail.length - lag] : K.trail[0];
+  const nx = K.x + (tgt.x - P.face * 14 - K.x) * Math.min(1, dt * 6);
+  if (Math.abs(nx - K.x) > 0.2) K.face = Math.sign(nx - K.x);
+  K.x = nx; K.y += (tgt.y - K.y) * Math.min(1, dt * 6);
+}
+function pop(x, y, c) { for (let i = 0; i < 5; i++) parts.push({ x, y, vx: (Math.random() - .5) * 50, vy: -30 - Math.random() * 40, t: .4, c }); }
+function updateParts(dt) {
+  for (const p of parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 300 * dt; p.t -= dt; }
+  parts = parts.filter(p => p.t > 0);
+}
+
+// ---------- drawing ----------
+const STARS = Array.from({ length: 90 }, (_, i) => [(i * 137) % (COLS * T), (i * 53) % (6 * T), i % 3]);
+function drawCard(x, y, n, t, s = 1) {
+  const bob = Math.sin(t * 3 + x) * 1.5;
+  g.save(); g.translate(Math.round(x), Math.round(y - 9 + bob)); g.scale(s, s);
+  g.fillStyle = 'rgba(160,200,255,.25)'; g.beginPath(); g.arc(0, 0, 11, 0, Math.PI * 2); g.fill();
+  g.fillStyle = '#fff6e0'; g.fillRect(-7, -8, 14, 15);
+  g.fillStyle = '#8a7a60'; for (let i = 0; i < 5; i++) g.fillRect(-7, -6 + i * 3, 14, 1);
+  g.fillStyle = '#1a1020'; g.fillRect(6, -8, 1, 15);
+  g.fillStyle = '#2a3a8a'; g.font = '8px "Press Start 2P"'; const s2 = '' + n; g.fillText(s2, -g.measureText(s2).width / 2, 4);
+  g.restore();
+}
+function drawKinny(x, y, t, face, playing) {
+  // a little lyre: two horns, a crossbar, strings that shiver when the band holds
+  g.save(); g.translate(Math.round(x), Math.round(y)); if (face < 0) g.scale(-1, 1);
+  g.fillStyle = '#a8742a'; g.fillRect(-7, -4, 14, 4);
+  g.fillRect(-7, -18, 3, 15); g.fillRect(4, -18, 3, 15); g.fillRect(-8, -19, 4, 3); g.fillRect(4, -19, 4, 3);
+  g.fillStyle = '#c89a40'; g.fillRect(-6, -17, 12, 2);
+  g.fillStyle = '#fff3c0'; for (let i = 0; i < 4; i++) g.fillRect(-4 + i * 2.6 + (playing ? Math.sin(t * 40 + i) * 0.6 : 0), -15, 1, 11);
+  g.fillStyle = '#1a1020'; g.fillRect(-3, -2, 1, 1); g.fillRect(2, -2, 1, 1);
+  g.restore();
+}
+function draw() {
+  const t = game.t, cx = Math.round(cam);
+  const sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#0e1236'); sky.addColorStop(1, '#2a2a5a');
+  g.fillStyle = sky; g.fillRect(0, 0, W, H);
+  g.save(); g.translate(-cx, 0);
+  for (const [x, y, k] of STARS) { if (x < cx || x > cx + W) continue; g.fillStyle = (Math.sin(t * 2 + x) > 0.6 && k) ? '#fff' : '#9aa0d0'; g.fillRect(x, y, 1, 1); }
+  // a staff across the sky, drawn at half speed
+  g.strokeStyle = 'rgba(180,190,255,.13)'; for (let i = 0; i < 5; i++) { g.beginPath(); g.moveTo(cx, 30 + i * 6); g.lineTo(cx + W, 30 + i * 6); g.stroke(); }
+  // the old city behind (domes, towers, lit windows with menorahs)
+  g.fillStyle = '#1c1e40';
+  for (let i = -1; i < 14; i++) { const bx = Math.floor(cx * 0.5 / 70) * 70 + i * 70 + cx * 0.5, hh = 60 + ((i * 37) % 5) * 12; g.fillRect(bx, 10 * T - hh, 52, hh); if (i % 3 === 0) { g.beginPath(); g.arc(bx + 26, 10 * T - hh, 18, Math.PI, 0); g.fill(); } g.fillStyle = '#ffcf6a'; if (i % 2) g.fillRect(bx + 10, 10 * T - hh + 16, 4, 6); g.fillStyle = '#1c1e40'; }
+  // tiles
+  const x0 = Math.max(0, Math.floor(cx / T)), x1 = Math.min(COLS - 1, x0 + Math.ceil(W / T) + 1);
+  for (let y = 0; y < ROWS; y++) for (let x = x0; x <= x1; x++) {
+    const ch = map[y][x], px = x * T, py = y * T;
+    if (ch === ' ') continue;
+    if (ch === '#' || ch === 'f') {
+      const top = y > 0 && map[y - 1][x] !== '#' && map[y - 1][x] !== 'f';
+      g.fillStyle = '#c8b48a'; g.fillRect(px, py, T, T);
+      g.fillStyle = '#a8946a'; g.fillRect(px, py + 7, T, 1); g.fillRect(px + ((y % 2) ? 4 : 11), py, 1, 7); g.fillRect(px + ((y % 2) ? 11 : 4), py + 8, 1, 8);
+      if (top) { g.fillStyle = '#e0d0a8'; g.fillRect(px, py, T, 2); }
+      if (ch === 'f') { g.fillStyle = 'rgba(0,0,0,.1)'; g.fillRect(px + 2, py + 4, 12, 1); }
+    } else if (ch === 'G') {
+      if (!game.open) { g.fillStyle = '#8a6a2a'; g.fillRect(px, py, T, T); g.fillStyle = '#c89a40'; g.fillRect(px + 3, py, 2, T); g.fillRect(px + 10, py, 2, T); }
+      else { g.fillStyle = '#ffe9a0'; g.fillRect(px, py, T, T); }
+    }
+  }
+  // the gate's menorah, lit by the bars you hold
+  { const mx = (GATE - 4) * T, my = 0.6 * T; g.fillStyle = '#c89a40'; g.fillRect(mx - 1, my, 3, 2 * T); g.fillRect(mx - 30, my + 2, 61, 2);
+    for (let i = 0; i < 9; i++) { const lx = mx - 28 + i * 7; g.fillRect(lx, my - 4, 2, 6); if (game.open || i === 4) { g.fillStyle = '#ffb53a'; g.beginPath(); g.ellipse(lx + 1, my - 7, 1.5, 3 + Math.sin(t * 9 + i), 0, 0, Math.PI * 2); g.fill(); g.fillStyle = '#c89a40'; } } }
+  // the note bridges
+  for (const br of bridges) {
+    g.fillStyle = 'rgba(150,180,255,.12)'; g.fillRect(br.x, (br.base - 4) * T - 4, 8 * T, 5 * T + 4);
+    const playE = Math.min(7, Math.floor(now.beat * 2));
+    for (let i = 0; i < 8; i++) {
+      const p = br.cells[i]; if (p === null) continue;
+      const top = rowOf(br, p) * T, px = br.x + i * T, f = Math.max(0, 1 - (t - br.fresh[i]) * 4);
+      g.fillStyle = f > 0 ? `rgb(${200 + 55 * f},${220 + 35 * f},255)` : '#a8c0ff'; g.fillRect(px + 1, top, T - 2, 5);
+      g.fillStyle = '#5a70c0'; g.fillRect(px + 1, top + 5, T - 2, 2);
+      g.fillStyle = '#1a2050'; g.beginPath(); g.ellipse(px + 8, top - 3, 3, 2.2, -0.4, 0, Math.PI * 2); g.fill();   // the notehead
+      if (i === (br.dir > 0 ? playE : 7 - playE) && now.song) { g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(px, top - 8, T, 2); }
+    }
+  }
+  const G = things.gold; if (!G.got) { g.fillStyle = '#ffd700'; g.beginPath(); g.ellipse(G.x, G.y - 7 + Math.sin(t * 4), 4, 3, -0.4, 0, Math.PI * 2); g.fill(); g.fillRect(G.x + 3, G.y - 18, 1, 11); }
+  for (const l of things.lamps) {
+    const on = check.x === l.x, fl = Math.max(0, 1 - (t - (l.flare ?? -9)) * 2);
+    g.fillStyle = '#3a3a4a'; g.fillRect(l.x - 1, l.y - 20, 2, 20); g.fillStyle = on ? '#ffd36b' : '#5a5a6a'; g.fillRect(l.x - 3, l.y - 25 - fl * 2, 6, 5);
+  }
+  for (const d of things.drops) if (!d.got) { const yy = d.y + Math.sin(t * 3 + d.x) * 1.5, x = d.x; g.fillStyle = '#e8a52a'; g.beginPath(); g.moveTo(x, yy - 5); g.quadraticCurveTo(x + 4, yy + 1, x, yy + 3); g.quadraticCurveTo(x - 4, yy + 1, x, yy - 5); g.fill(); }
+  for (const c of things.cards) if (!c.got) drawCard(c.x, c.y, c.n, t);
+  if (!K.found) { drawKinny(K.x, K.y, t, 1, false); g.fillStyle = '#fff'; g.font = '8px "Press Start 2P"'; g.fillText('?', K.x - 3, K.y - 24 - Math.abs(Math.sin(t * 3)) * 3); }
+  else drawKinny(K.x, K.y - Math.abs(Math.sin(K.bob * 6)) * 1.5, t, K.face, !!held);
+  if (game.state !== 'title' && !(game.state === 'won' && P.x > GATE * T + 6)) {
+    const lx = Math.round(P.x - 8), ly = Math.round(P.y - 11);
+    g.fillStyle = '#6e3f0f'; const ph = Math.sin(P.walk);
+    if (P.ground) { g.fillRect(lx + 4 + Math.round(ph * 1.5), ly + 10, 2, 2); g.fillRect(lx + 10 - Math.round(ph * 1.5), ly + 10, 2, 2); }
+    else { g.fillRect(lx + 3, ly + 9, 2, 2); g.fillRect(lx + 11, ly + 9, 2, 2); }
+    g.save(); if (P.face < 0) { g.translate(lx * 2 + 16, 0); g.scale(-1, 1); }
+    const squash = P.ground ? 0 : (P.vy < 0 ? -1 : 1);
+    g.drawImage(Math.floor(t * 0.7) % 6 === 0 && (t * 0.7) % 1 < 0.15 ? LATKE_BLINK : LATKE, lx, ly - 1 - squash, 16, 11 + squash);
+    g.restore();
+  }
+  for (const p of parts) { g.fillStyle = p.c; g.fillRect(Math.round(p.x), Math.round(p.y), 2, 2); }
+  g.restore();
+  if (flash > 0) { g.fillStyle = `rgba(120,160,255,${flash * 1.5})`; g.fillRect(0, 0, W, H); }
+  bubs = [];
+  if (K.sayT > 0 && K.say && K.found) bubble(K.say, K.x - cx, K.y - 24);
+  // HUD: the loop as it stands, in your order, the bar playing lit
+  g.font = '8px "Press Start 2P"';
+  if (game.state === 'play' || game.state === 'won') {
+    const list = order, w = Math.min(22, (W - 60) / NBARS);
+    for (let i = 0; i < NBARS; i++) {
+      const x = 6 + i * w, b = list[i];
+      g.fillStyle = b && b === now.song && (list.indexOf(now.song) === i) ? '#ffd84a' : b ? '#fff6e0' : 'rgba(255,255,255,.12)'; g.fillRect(x, 6, w - 3, 12);
+      if (b) { g.fillStyle = '#2a3a8a'; const s = '' + b; g.fillText(s, x + (w - 3 - g.measureText(s).width) / 2 + 0.5, 16); }
+    }
+    if (held) { g.fillStyle = '#ffd84a'; g.fillText('HOLD', 6, 30); }
+    g.fillStyle = '#f2cf6e'; const s = '•' + game.drops + (game.deaths ? ' ✕' + game.deaths : ''); g.fillText(s, W - 6 - g.measureText(s).width, 16);
+  }
+  if (game.state === 'title') cardBox(['AL HANISSIM', '(bar by bar)', '', 'The tune is in pieces.', 'You hear only the bars you find,', 'in the order you find them.', '', '← → run   ↑ jump', 'Space: Kinny holds the bar', '', 'tap or press a key']);
+  if (game.state === 'won' && winT > 1.2) cardBox(['AL HANISSIM!', '', 'All sixteen bars, in order at last.', '', 'oil drops ' + game.drops + '   falls ' + game.deaths, game.gold ? 'and the GOLDEN NOTE!' : 'a golden note hides under a tile...', 'time ' + Math.floor(game.timer / 60) + ':' + String(Math.floor(game.timer % 60)).padStart(2, '0'), winT > 3 ? 'tap to play again' : '']);
+}
+let bubs = [];
+function bubble(text, x, y) {
+  g.font = '8px "Press Start 2P"';
+  const w = Math.min(W - 8, g.measureText(text).width + 10);
+  let bx = Math.round(Math.max(4, Math.min(W - w - 4, x - w / 2))), by = Math.round(Math.max(34, y - 14));
+  g.fillStyle = '#fff6ec'; g.fillRect(bx, by, w, 14); if (by + 14 <= y) g.fillRect(Math.round(Math.max(bx + 2, Math.min(bx + w - 6, x))) - 2, by + 14, 4, 3);
+  g.fillStyle = '#3a1a10'; g.fillText(text, bx + 5, by + 11);
+}
+function cardBox(lines) {
+  g.fillStyle = 'rgba(14,10,30,.86)'; g.fillRect(36, 18, W - 72, H - 36);
+  g.strokeStyle = '#ffd84a'; g.strokeRect(36.5, 18.5, W - 73, H - 37);
+  g.font = '8px "Press Start 2P"';
+  lines.forEach((l, i) => { g.fillStyle = i === 0 ? '#ffd84a' : '#f6eee8'; const w = g.measureText(l).width; g.fillText(l, Math.round((W - w) / 2), 36 + i * 15); });
+}
+
+// Full screen: the real API where the page may use it, else the box fills the window.
+function goFull() {
+  document.body.classList.add('full');
+  const el = document.documentElement;
+  try { const p = (el.requestFullscreen || el.webkitRequestFullscreen)?.call(el); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+  try { screen.orientation?.lock?.('landscape').catch(() => {}); } catch (e) {}
+  onAny();
+}
+function leaveFull() {
+  document.body.classList.remove('full');
+  try { if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (e) {}
+}
+$('fs').onclick = goFull;
+$('fsx').onclick = e => { e.stopPropagation(); leaveFull(); };
+$('fsx').addEventListener('touchstart', e => { e.stopPropagation(); }, { passive: true });
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) document.body.classList.remove('full'); });
+
+// The portrait pad: buttons under the game in full screen.
+for (const b of document.querySelectorAll('#pad button')) {
+  const k = b.dataset.k, on = v => e => { e.preventDefault(); keys[k] = v; b.classList.toggle('on', v); if (v) onAny(); };
+  b.addEventListener('pointerdown', e => { try { b.setPointerCapture(e.pointerId); } catch (_) {} on(true)(e); });
+  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(ev, on(false));
+  b.addEventListener('contextmenu', e => e.preventDefault());
+}
+let last = performance.now();
+function frame(now) {
+  let dt = Math.min(0.05, (now - last) / 1000); last = now;
+  try { while (dt > 0) { const s = Math.min(dt, 1 / 120); update(s); dt -= s; } draw(); }
+  catch (e) { showErr(e); return; }
+  requestAnimationFrame(frame);
+}
+window.TEST = { update, draw, keys, die, heard, game, P, K, things, bridges, MEL, map, collect, get order() { return order; }, get held() { return held; }, get now() { return now; }, get check() { return check; }, get cam() { return cam; }, get band() { return band; }, loadBand: async rate => { await wasm_bindgen({ module_or_path: await gunzip(window.BAND_WASM_GZ) }); band = new wasm_bindgen.Band(rate, 3, loopText(), loopBars()); }, T };
+if (!new URLSearchParams(location.search).has('test')) {
+  if (document.fonts) document.fonts.load('8px "Press Start 2P"').finally(() => requestAnimationFrame(frame)); else requestAnimationFrame(frame);
+}
+</script>

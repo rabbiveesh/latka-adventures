@@ -1,0 +1,16 @@
+# Latka Adventures: each level's band is a small wasm crate on the bandstand music engine
+# (rabbiveesh/nat-han-adventures, crates/bandstand). The levels themselves are plain JS pages.
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.dependencies]
+# Pinned to a commit until the fixes it carries (swung syncopations, no displaced bars in the
+# head, on-beat 8ths not ghosted) ship in a bandstand release; then: bandstand = "<version>".
+bandstand = { git = "https://github.com/rabbiveesh/nat-han-adventures", rev = "15bcaaa" }
+wasm-bindgen = "=0.2.129"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1

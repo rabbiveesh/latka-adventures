@@ -1,0 +1,77 @@
+; Kankanim (traditional), the Yevanim one: "Yevanim nikbetzu alai... u'fartzu chomot migdalai, v'timu kol
+; ha-shmanim" with the crowd's kan-ka-NIM on every long note. From the lead sheet Veesh sent (F minor,
+; quarter = 165, written square: the band swings it), the repeats written out: A A' B B', 32 bars. The comp
+; answers "kan-ka-NIM!" (dotted, march-style, as the crowd sings it) on the chorus's long notes, only there (bars [18, 20, 24, 26, 28, 32]).
+
+[song]
+title = Kankanim (traditional)
+bpm = 165
+swing = 0.35
+key = F
+loop = yes
+meter = 4/4
+
+[chords]
+Fm C | Fm | Fm C | Fm Fm Fm F7 |   ; 1-4
+Bbm | Gb | C | Fm C |   ; 5-8
+Fm C | Fm | Fm C | Fm Fm Fm F7 |   ; 9-12
+Bbm | Gb | C C7 | Fm Eb |   ; 13-16
+Ab Ab Ab Eb | Ab | Ab F7 | Bbm |   ; 17-20
+Bbm Gb | Fm Db | Eb | Ab Eb |   ; 21-24
+Ab Ab Ab Eb | Ab | Ab F7 | Bbm |   ; 25-28
+Bbm Gb | Fm Db | C C7 | Fm |   ; 29-32
+
+[instruments]
+brass    : vol 9 12 14 15 15 14 13 | duty 0 1 2 | pitch -1 -0.5 -0.25 0 | vib delay=14 depth=14 speed=5.5   ; a trumpet: swell, scoop, late vibrato
+clarinet : vol 10 12 13 | duty 1 | vib delay=10 depth=18 speed=5                ; woody, narrow, a warm vibrato
+banjo    : vol 15 10 7 5 4 3 2 2 1 | duty 2 1 | pitch +0.25 0                ; a banjo: bright, gone in a flash
+tuba     : vol 15 13 12 11 | pitch -0.5 0                                     ; an oom-pah tuba (on the triangle)
+brushes  : kick decay=3 click=0.1 | snare decay=6 period=6 tone=150 body=1 | hat decay=0.6 period=3 ; brushes
+pulse1 = default clarinet brass
+pulse2 = default banjo
+triangle = default tuba
+noise = default brushes
+bossa.pulse1 = clarinet
+samba.pulse1 = brass
+samba.pulse2 = banjo
+
+[pulse1]
+v12 @1 o4 f8 g8 a-8 a-8 a-8 a-8 g8 f8 | o4 a-1 | o4 a-8 b-8 a-8 b-8 a-8 a-8 g8 f8 | o4 a-2.. b-8 |   ; 1-4
+o4 b-8 o5 c8 o4 b-8 o5 c8 o4 b-8 f8 o5 d-8 c8 | o4 b-2.. a-8 | o5 c8 o4 b-8 b-8 a-8 a-8 g8 g8 f8 | o4 a-1 |   ; 5-8
+o4 f8 g8 a-8 a-8 a-8 a-8 g8 f8 | o4 a-1 | o4 a-8 b-8 a-8 b-8 a-8 a-8 g8 f8 | o4 a-2.. b-8 |   ; 9-12
+o4 b-8 o5 c8 o4 b-8 o5 c8 o4 b-8 f8 o5 d-8 c8 | o4 b-2.. a-8 | o5 c8 o4 b-8 b-8 a-8 o5 c8 o4 b-8 a-8 g8 | o4 f1 |   ; 13-16
+o5 c8 c8 c8 c8 c4 o4 b-8 a-8 | o5 c1 | o5 c8 c8 c8 c8 c8 f8 e-8 f8 | o4 b-2.. b-8 |   ; 17-20
+o5 d-2 c4 o4 b-8 b-8 | o5 c2 o4 b-4 a-4 | o4 b-4 e-4 o5 e-8 d-8 c8 d-8 | o5 c1 |   ; 21-24
+o5 c8 c8 c8 c8 c4 o4 b-8 a-8 | o5 c1 | o5 c8 c8 c8 c8 c8 f8 e-8 f8 | o4 b-2.. b-8 |   ; 25-28
+o5 d-2 c4 o4 b-8 b-8 | o5 c2 o4 b-4 a-4 | o4 b-4 g4 o5 c8 o4 b-8 a-8 g8 | o4 f1 |   ; 29-32
+
+[pulse2]
+v7 @2 r4 o4 {f a- c}8 r8 r4 o4 {e g c}8 r8 | r4 o4 {f a- c}8 r8 r4 o4 {f a- c}8 r8 | r4 o4 {f a- c}8 r8 r4 o4 {e g c}8 r8 | r4 o4 {f a- c}8 r8 r4 o4 {e- f a}8 r8 |   ; 1-4
+r4 o4 {f b- d-}8 r8 r4 o4 {f b- d-}8 r8 | r4 o4 {g- b- d-}8 r8 r4 o4 {g- b- d-}8 r8 | r4 o4 {e g c}8 r8 r4 o4 {e g c}8 r8 | r4 o4 {f a- c}8 r8 r4 o4 {e g c}8 r8 |   ; 5-8
+r4 o4 {f a- c}8 r8 r4 o4 {e g c}8 r8 | r4 o4 {f a- c}8 r8 r4 o4 {f a- c}8 r8 | r4 o4 {f a- c}8 r8 r4 o4 {e g c}8 r8 | r4 o4 {f a- c}8 r8 r4 o4 {e- f a}8 r8 |   ; 9-12
+r4 o4 {f b- d-}8 r8 r4 o4 {f b- d-}8 r8 | r4 o4 {g- b- d-}8 r8 r4 o4 {g- b- d-}8 r8 | r4 o4 {e g c}8 r8 r4 o4 {e b- c}8 r8 | r4 o4 {f a- c}8 r8 r4 o4 {e- g b-}8 r8 |   ; 13-16
+r4 o4 {e- a- c}8 r8 r4 o4 {e- g b-}8 r8 | r2 o4 {e- a- c}8. o4 {e- a- c}16 o4 {e- a- c}4 | r4 o4 {e- a- c}8 r8 r4 o4 {e- f a}8 r8 | r2 o4 {f b- d-}8. o4 {f b- d-}16 o4 {f b- d-}4 |   ; 17-20
+r4 o4 {f b- d-}8 r8 r4 o4 {g- b- d-}8 r8 | r4 o4 {f a- c}8 r8 r4 o4 {f a- d-}8 r8 | r4 o4 {e- g b-}8 r8 r4 o4 {e- g b-}8 r8 | r2 o4 {e- g b-}8. o4 {e- g b-}16 o4 {e- g b-}4 |   ; 21-24
+r4 o4 {e- a- c}8 r8 r4 o4 {e- g b-}8 r8 | r2 o4 {e- a- c}8. o4 {e- a- c}16 o4 {e- a- c}4 | r4 o4 {e- a- c}8 r8 r4 o4 {e- f a}8 r8 | r2 o4 {f b- d-}8. o4 {f b- d-}16 o4 {f b- d-}4 |   ; 25-28
+r4 o4 {f b- d-}8 r8 r4 o4 {g- b- d-}8 r8 | r4 o4 {f a- c}8 r8 r4 o4 {f a- d-}8 r8 | r4 o4 {e g c}8 r8 r4 o4 {e b- c}8 r8 | r2 o4 {f a- c}8. o4 {f a- c}16 o4 {f a- c}4 |   ; 29-32
+
+[triangle]
+o2 f4 r4 o3 c4 r4 | o2 f4 r4 o3 c4 r4 | o2 f4 r4 o3 c4 r4 | o2 f4 r4 o2 f4 r4 |   ; 1-4
+o2 b-4 r4 o2 f4 r4 | o2 g-4 r4 o3 d-4 r4 | o3 c4 r4 o2 g4 r4 | o2 f4 r4 o3 c4 r4 |   ; 5-8
+o2 f4 r4 o3 c4 r4 | o2 f4 r4 o3 c4 r4 | o2 f4 r4 o3 c4 r4 | o2 f4 r4 o2 f4 r4 |   ; 9-12
+o2 b-4 r4 o2 f4 r4 | o2 g-4 r4 o3 d-4 r4 | o3 c4 r4 o3 c4 r4 | o2 f4 r4 o3 e-4 r4 |   ; 13-16
+o2 a-4 r4 o3 e-4 r4 | o2 a-4 r4 o3 e-4 r4 | o2 a-4 r4 o2 f4 r4 | o2 b-4 r4 o2 f4 r4 |   ; 17-20
+o2 b-4 r4 o2 g-4 r4 | o2 f4 r4 o3 d-4 r4 | o3 e-4 r4 o2 b-4 r4 | o2 a-4 r4 o3 e-4 r4 |   ; 21-24
+o2 a-4 r4 o3 e-4 r4 | o2 a-4 r4 o3 e-4 r4 | o2 a-4 r4 o2 f4 r4 | o2 b-4 r4 o2 f4 r4 |   ; 25-28
+o2 b-4 r4 o2 g-4 r4 | o2 f4 r4 o3 d-4 r4 | o3 c4 r4 o3 c4 r4 | o2 f2 r2 |   ; 29-32
+
+[noise]
+v9 x8 h8 s8 h8 k8 h8 s8 h8 | k8 h8 s8 h8 k8 h8 s8 h8 | k8 h8 s8 h8 k8 h8 s8 h8 | k8 h8 s8 h8 k8 h8 s8 h8 |   ; 1-4
+k8 h8 s8 h8 k8 h8 s8 h8 | k8 h8 s8 h8 k8 h8 s8 h8 | k8 h8 s8 h8 k8 h8 s8 h8 | k8 h8 s8 h8 k8 h8 s8 h8 |   ; 5-8
+k8 h8 s8 h8 k8 h8 s8 h8 | k8 h8 s8 h8 k8 h8 s8 h8 | k8 h8 s8 h8 k8 h8 s8 h8 | k8 h8 s8 h8 k8 h8 s8 h8 |   ; 9-12
+k8 h8 s8 h8 k8 h8 s8 h8 | k8 h8 s8 h8 k8 h8 s8 h8 | k8 h8 s8 h8 k8 h8 s8 h8 | k8 h8 s8 h8 k8 h8 s8 h8 |   ; 13-16
+x8 h8 s8 h8 k8 h8 s8 h8 | k8 h8 s8 h8 x8. s16 x4 | k8 h8 s8 h8 k8 h8 s8 h8 | k8 h8 s8 h8 x8. s16 x4 |   ; 17-20
+k8 h8 s8 h8 k8 h8 s8 h8 | k8 h8 s8 h8 k8 h8 s8 h8 | k8 h8 s8 h8 k8 h8 s8 h8 | k8 h8 s8 h8 x8. s16 x4 |   ; 21-24
+k8 h8 s8 h8 k8 h8 s8 h8 | k8 h8 s8 h8 x8. s16 x4 | k8 h8 s8 h8 k8 h8 s8 h8 | k8 h8 s8 h8 x8. s16 x4 |   ; 25-28
+k8 h8 s8 h8 k8 h8 s8 h8 | k8 h8 s8 h8 k8 h8 s8 h8 | k8 h8 s8 h8 k8 h8 s8 h8 | x8 s8 s8 s8 x4 r4 |   ; 29-32
+

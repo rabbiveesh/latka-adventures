@@ -1,0 +1,43 @@
+; Yevanim (traditional): transcribed exactly from Veesh's recording "yevanim 1": his tempo taken as
+; exact (120.2 bpm), every sung note placed on its nearest 16th, pitches snapped to A natural minor
+; (sung a 5th higher; brought down to A). Scoops into notes are kept. Each line ends with its bar numbers.
+; The pickup into bar 1 ends bar 16. Chords are placeholders; the band is a quiet bass in halves.
+
+[song]
+title = Yevanim (traditional)
+bpm = 120
+swing = 0
+key = A
+loop = yes
+meter = 4/4
+
+[chords]
+| Am | E7 | Am | Dm E7 | Am | E7 | Dm | E7 Am |                   ; 1-8
+| Am | Am E7 | E7 | Am | Dm E7 | E7 Am | E7 | Am |               ; 9-16
+
+[instruments]
+brass : vol 9 12 14 15 15 14 13 | duty 0 1 2 | pitch -1 -0.5 -0.25 0 | vib delay=14 depth=14 speed=5.5   ; a trumpet: swell, scoop, late vibrato
+clarinet : vol 10 12 13 | duty 1 | vib delay=10 depth=18 speed=5                ; woody, narrow, a warm vibrato
+pulse1 = default clarinet brass
+
+[pulse1]
+v12 @2 r16 o4 a16 o5 d16 o5 e8. o5 e8 o5 f8. o5 f8 o5 f8 o5 d16 | o5 e8 r8 o5 f8 o5 f8 o5 c16 o5 c16 o5 e8 o5 f8. r16 | r8 o5 e4. o5 f4 o5 e8 o5 e8 | o5 g8 o5 a16 o5 g16 o5 g8 o5 g8 o5 f8 o5 f16 o5 e16 o5 f8 r8 | ; 1-4
+r8 o6 c4 o5 b8 o5 a8 o5 a8 o5 g4 | o5 f8 o5 e8 o5 e8 o5 d8 o5 d8 o5 e8 o4 b8 o5 c16 r16 | r8 o5 c16 o5 e16 o5 f16 o5 g8 o5 f8 o5 f16 o5 d16 o5 d16 o5 d8 o5 d8& | o5 d8 o5 b16 o5 b8. o5 g8 o5 g8 o5 a8. o5 a8 r16 | ; 5-8
+r4 r16 o5 g16 o5 a8 o5 a8 o5 a4 o5 e8 | o5 e8 o5 g16 o6 c16 o6 c8 o5 b8. o5 a16 o5 a4 o5 a16 o5 a16 | r4 o5 f16 o5 g16 o5 f16 r8 o5 a16 o5 g16 o5 e16 o5 f16 o5 e8 o5 c16 | o5 d8 o5 e8. o5 f16 o5 g8. o5 a16 o5 a4& a16 r16 | ; 9-12
+r8. o5 f8 o5 g8 o5 a8 o5 g16 o5 f8 o5 e16 o5 d8 o5 d16 | o5 e4 o5 e16 o5 g8 o5 g16 o5 a16 o5 a8 o5 a16 o5 a16 r8. | r8 o5 b16 o6 d8 o6 d16 o6 c16 o6 c16 o5 b8 o6 c8 o5 b8 o5 g8 | o5 a2& a16 o5 a8 r4 o5 d16 | ; 13-16
+
+[pulse2]
+r1 | r1 | r1 | r1 | ; 1-4
+r1 | r1 | r1 | r1 | ; 5-8
+r1 | r1 | r1 | r1 | ; 9-12
+r1 | r1 | r1 | r1 | ; 13-16
+
+[triangle]
+v8 o2 a2 e2 | o2 e2 b2 | o2 a2 e2 | o2 d2 e2 | o2 a2 e2 | o2 e2 b2 | o2 d2 a2 | o2 e2 a2 | ; 1-8
+o2 a2 e2 | o2 a2 e2 | o2 e2 b2 | o2 a2 e2 | o2 d2 e2 | o2 e2 a2 | o2 e2 b2 | o2 a2 e2 | ; 9-16
+
+[noise]
+r1 | r1 | r1 | r1 | ; 1-4
+r1 | r1 | r1 | r1 | ; 5-8
+r1 | r1 | r1 | r1 | ; 9-12
+r1 | r1 | r1 | r1 | ; 13-16

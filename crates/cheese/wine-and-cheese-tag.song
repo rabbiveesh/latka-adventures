@@ -1,0 +1,38 @@
+; Wine and Cheese's ending: a run down to the leading tone and the band's big A minor.
+
+[song]
+title = Wine and Cheese (ending)
+bpm = 120
+swing = 0.3
+key = A
+loop = no
+meter = 4/4
+
+[chords]
+| E7 | Am | Am |
+
+[instruments]
+brass    : vol 9 12 14 15 15 14 13 | duty 0 1 2 | pitch -1 -0.5 -0.25 0 | vib delay=14 depth=14 speed=5.5   ; a trumpet: swell, scoop, late vibrato
+clarinet : vol 10 12 13 | duty 1 | vib delay=10 depth=18 speed=5                ; woody, narrow, a warm vibrato
+banjo    : vol 15 10 7 5 4 3 2 2 1 | duty 2 1 | pitch +0.25 0                ; a banjo: bright, gone in a flash
+tuba     : vol 15 13 12 11 | pitch -0.5 0                                     ; an oom-pah tuba (on the triangle)
+brushes  : kick decay=3 click=0.1 | snare decay=6 period=6 tone=150 body=1 | hat decay=0.6 period=3 ; brushes
+pulse1 = default clarinet brass
+pulse2 = default banjo
+triangle = default tuba
+noise = default brushes
+bossa.pulse1 = clarinet
+samba.pulse1 = brass
+samba.pulse2 = banjo
+
+[pulse1]
+v13 @1 o5 c8 o4 b8 a8 g+8 a8 b8 o5 c8 o4 b8 | o4 a4 r8 a8 o5 a2&| o5 a1 |
+
+[pulse2]
+v9 @2 o4 {d g+ b}4. {d g+ b}8 {d g+ b}4 {d g+ b}4 | o4 {e a > c}4 r8 {e a > c}8 {e a > c}2&| o4 {e a > c}1 |
+
+[triangle]
+o2 e4 o2 b4 o2 e4 o2 g+4 | o2 a4 r8 o2 a8 o2 a2&| o2 a1 |
+
+[noise]
+v11 k8 s8 s8 s8 k8 s8 s8 s8 | x4 r8 s8 x4 r4 | r1 |
