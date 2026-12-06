@@ -22,13 +22,17 @@ const KEY = 'latka-progress-1';
 let progress = {}; try { progress = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
 const q = new URLSearchParams(location.search);
 const back = q.get('cleared') || q.get('from');
+// The levels open one by one: each needs the one before it cleared (?all=1 opens them all, for testing).
+const ALL = q.has('all');
+const open = i => ALL || i === 0 || LEVELS.slice(0, i).filter(l => !l.soon).every(l => progress[l.id]);
+let justOpened = -1;
 let state = back ? 'select' : 'title', sel = 0, t = 0, cheer = 0;
 if (back) {
   const i = LEVELS.findIndex(l => l.id === back);
   sel = Math.max(0, i);
-  if (q.get('cleared')) { cheer = 2.5; const n = LEVELS.findIndex((l, k) => k > i && !l.soon); if (n >= 0) sel = n; }
+  if (q.get('cleared')) { cheer = 2.5; const n = LEVELS.findIndex((l, k) => k > i && !l.soon); if (n >= 0) { sel = n; if (progress[back] === 1 && !progress[LEVELS[n].id]) justOpened = n; } }
 }
-history.replaceState(null, '', location.pathname);
+history.replaceState(null, '', location.pathname + (ALL ? '?all=1' : ''));
 const stars = Array.from({ length: 60 }, (_, i) => ({ x: (i * 97) % W, y: (i * 53) % 150, s: (i * 7) % 3 }));
 const text = (s, x, y, size = 8, col = '#ecebf7', align = 'left') => { g.font = size + 'px "Press Start 2P"'; g.textAlign = align; g.fillStyle = '#1a1030'; g.fillText(s, x + 1, y + 1); g.fillStyle = col; g.fillText(s, x, y); g.textAlign = 'left'; };
 function latke(x, y, s = 1, bob = 0) {
@@ -73,23 +77,30 @@ function draw() {
   const done = LEVELS.filter(l => progress[l.id]).length, real = LEVELS.filter(l => !l.soon).length;
   text(done + '/' + real, W - 10, 22, 8, '#a6a8c8', 'right');
   LEVELS.forEach((l, i) => {
-    const { x, y } = cardAt(i), on = i === sel, pulse = on ? Math.sin(t * 6) * 0.5 + 0.5 : 0;
+    const { x, y } = cardAt(i), on = i === sel, pulse = on ? Math.sin(t * 6) * 0.5 + 0.5 : 0, shut = !l.soon && !open(i);
     g.fillStyle = l.soon ? '#1a1a2e' : on ? '#3a2a5a' : '#221a3a'; g.fillRect(x, y, CW, CH);
     g.strokeStyle = on ? `rgba(255,216,74,${0.6 + 0.4 * pulse})` : '#4a3a6a'; g.lineWidth = on ? 2 : 1; g.strokeRect(x + 0.5, y + 0.5, CW - 1, CH - 1); g.lineWidth = 1;
     text(String(i + 1), x + 5, y + 12, 8, l.soon ? '#5a5a7a' : '#ffd84a');
-    g.save(); if (l.soon) g.globalAlpha = 0.4; ICON[l.id](x + CW / 2, y + 26 + (on ? -Math.abs(Math.sin(t * 5)) * 2 : 0)); g.restore();
+    g.save(); if (l.soon || shut) g.globalAlpha = 0.25; ICON[l.id](x + CW / 2, y + 26 + (on ? -Math.abs(Math.sin(t * 5)) * 2 : 0)); g.restore();
+    if (shut) lock(x + CW / 2, y + 26);
+    if (i === justOpened && cheer > 0) { g.globalAlpha = Math.min(1, cheer); text('NEW!', x + CW - 5, y + 12, 8, '#5ad06a', 'right'); g.globalAlpha = 1; }
     const words = l.name.toUpperCase().split(' '); let line = '', ly = y + 47; const lines = [];
     for (const w of words) { if ((line + ' ' + w).trim().length > 10) { lines.push(line.trim()); line = w; } else line += ' ' + w; } lines.push(line.trim());
-    lines.slice(-2).forEach((s, k) => text(s, x + CW / 2, ly + k * 9 - (lines.length > 1 ? 4 : 0), 8, l.soon ? '#5a5a7a' : '#ecebf7', 'center'));
+    if (shut) text('? ? ?', x + CW / 2, ly, 8, '#5a5a7a', 'center');
+    else lines.slice(-2).forEach((s, k) => text(s, x + CW / 2, ly + k * 9 - (lines.length > 1 ? 4 : 0), 8, l.soon ? '#5a5a7a' : '#ecebf7', 'center'));
     if (progress[l.id]) { g.fillStyle = '#5ad06a'; g.fillRect(x + CW - 13, y + 5, 8, 8); g.fillStyle = '#0c3a14'; g.fillRect(x + CW - 11, y + 9, 2, 2); g.fillRect(x + CW - 9, y + 10, 2, 1); g.fillRect(x + CW - 8, y + 7, 2, 3); }
     if (l.soon) text('SOON', x + CW - 5, y + 12, 8, '#8a6a9a', 'right');
   });
   const l = LEVELS[sel];
-  text(l.blurb, W / 2, 196, 8, '#a6a8c8', 'center');
+  text(!l.soon && !open(sel) ? 'Clear the level before to open it.' : l.blurb, W / 2, 196, 8, '#a6a8c8', 'center');
   text('← → ↑ ↓ choose   ENTER play', W / 2, 214, 8, '#6a6a9a', 'center');
   if (cheer > 0) { g.globalAlpha = Math.min(1, cheer); text('MAZEL TOV!', W / 2, 36 + Math.sin(t * 9) * 2, 8, '#5ad06a', 'center'); g.globalAlpha = 1; }
 }
-function go(i) { const l = LEVELS[i]; if (!l || l.soon) return; location.href = 'levels/' + l.id + '/'; }
+function go(i) { const l = LEVELS[i]; if (!l || l.soon || !open(i)) return; location.href = 'levels/' + l.id + '/'; }
+function lock(x, y) {
+  g.strokeStyle = '#8a8aa0'; g.lineWidth = 2; g.beginPath(); g.arc(x, y - 3, 5, Math.PI, 0); g.stroke(); g.lineWidth = 1;
+  g.fillStyle = '#b8a040'; g.fillRect(x - 7, y - 3, 14, 11); g.fillStyle = '#3a2a1a'; g.fillRect(x - 1, y, 2, 5);
+}
 function move(dx, dy) {
   let i = sel + dx + dy * COLS;
   if (i < 0 || i >= LEVELS.length) return;
