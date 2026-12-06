@@ -274,10 +274,14 @@ function fakeHeard() {
   const n = fake.order.length;
   return { bar: abs, beat: b % 4, bpb: 4, bpm: BPM, song: n ? fake.order[(abs - fake.start) % n] : 0 };
 }
+// A new loop carries on from the bar the band is on: it starts at the bar after that one in the
+// new order (Veesh: never back to the top), so a new card just joins the loop.
 function newLoop() {
-  const bars = Array.from(loopBars());
-  fake.pending = { order: bars[0] ? bars : [], at: Math.floor(fakeT * BPM / 240) + 1 };
-  if (band) try { band.set_loop(loopText(), loopBars()); } catch (e) { showErr(e); }
+  const now = band ? band.clock()[7] : fakeHeard().song, p = playing(), i = now ? p.indexOf(now) : -1;
+  const r = i >= 0 ? (i + 1) % p.length : 0, rot = p.slice(r).concat(p.slice(0, r));
+  const text = rot.length ? sliceSong(OY, rot) : sliceSong(OY, [1], true), bars = Uint32Array.from(rot.length ? rot : [0]);
+  fake.pending = { order: rot, at: Math.floor(fakeT * BPM / 240) + 1 };
+  if (band) try { band.set_loop(text, bars); } catch (e) { showErr(e); }
 }
 
 // ---------- the level ----------
