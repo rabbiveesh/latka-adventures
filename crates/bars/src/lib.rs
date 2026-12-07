@@ -21,6 +21,10 @@ const TAG: &str = include_str!("../al-hanissim-tag.song");
 const SUB: usize = 128;
 
 /// Channels: 0 lead 1 piano 2 bass 3 drums 4 tenor 5 bone 6 bari 7 tuba 8 guitar 9 trumpets 10 altos 11 tenors.
+/// The soli mix (Veesh: the lead stays on top): the tune's horn up, the counter-lines down.
+const SOLI_LEAD: f32 = 1.4;
+const SOLI_UNDER: f32 = 0.55;
+
 fn gains(heat: u32) -> [f32; 12] {
     let h = heat.min(8) as f32 / 8.0;
     let mut g = [1f32; 12];
@@ -284,6 +288,8 @@ impl Band {
             // The written intro and tag: the whole band, full out (the tune's horns come in with the heat).
             let k = self.parts.iter().rposition(|p| p.at <= t0).unwrap_or(0);
             self.wave.gains = gains(if k == self.main { self.heat } else { 8 });
+            // A soli: the lead horn (the tune, on ch 10) sits on top, the counter-lines under it.
+            if self.soli { self.wave.gains[10] = SOLI_LEAD; self.wave.gains[11] *= SOLI_UNDER; self.wave.gains[9] *= SOLI_UNDER; }
             for p in &mut self.parts {
                 if p.at >= t1 || p.stop.is_some_and(|s| s + FADE <= t0) { continue; }
                 let from = p.at.saturating_sub(t0) as usize;
