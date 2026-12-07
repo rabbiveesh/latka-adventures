@@ -3,7 +3,7 @@
 // select with the next level picked). Each level calls LATKA.done() where its standalone page
 // used to reload.
 (() => {
-  const id = location.pathname.split('/').filter(Boolean).slice(-1)[0];
+  const id = location.pathname.split('/').filter(s => s && s !== 'index.html').slice(-1)[0];
   const KEY = 'latka-progress-1';
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
   const save = p => { try { localStorage.setItem(KEY, JSON.stringify(p)); } catch (e) {} };

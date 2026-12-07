@@ -610,7 +610,7 @@ function updateEnding(dt, h) {
     if (WE.t > 0.3 && !WE.riders) { WE.riders = 1; for (let i = 0; i < 2; i++) { const y = { x: WE.x + i * 8, y: WE.y - 60, vx: 80 + i * 40, vy: -300, rot: 0, vr: 14, st: 'fly', g: 0, kind: 'walk', t: 0, face: 1 }; yav.push(y); } }
     if (WE.t > 0.9 && !WE.big) { WE.big = 1; big = { text: 'HOORAY, THE BATTLE\'S WON!', t: 0, long: true }; for (let i = 0; i < 50; i++) parts.push({ x: E.x + (Math.random() - .5) * 200, y: 0, vx: (Math.random() - .5) * 60, vy: 40 + Math.random() * 80, t: 2.5, c: ['#ffd84a', '#3a6ad0', '#ffffff'][i % 3] }); if (band) band.end(); }
     if (WE.t > 1.4) WE.x += 120 * dt;
-    if (WE.t > 5.2) { game.state = 'won'; winT = 0; }
+    if (WE.t > 5.2 && game.state === 'ending') { game.state = 'won'; winT = 0; }
   }
   for (const c of crowd) if (Math.random() < dt * 1.5) c.hop = 0.4;
 }
