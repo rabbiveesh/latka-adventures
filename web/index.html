@@ -128,8 +128,8 @@ cv.addEventListener('pointerdown', e => {
   const px = (e.clientX - r.left - (r.width - W * s) / 2) / s, py = (e.clientY - r.top - (r.height - H * s) / 2) / s;
   LEVELS.forEach((l, i) => { const { x, y } = cardAt(i); if (px >= x && px < x + CW && py >= y && py < y + CH) { sel = i; go(i); } });
 });
-// The title music: a medley, eight bars of each level's tune in turn (scripts/medley.py), on the
-// Al HaNissim level's band, which swaps loops at a bar line. Starts on the first key or tap.
+// The title music: a medley, eight bars of each level's tune stitched into one 64-bar song
+// (scripts/medley.py), played as a soli on the Al HaNissim level's band. Starts on the first key or tap.
 let music = null, muted = false;
 async function startMusic() {
   if (music || !window.TITLE_WASM_GZ || !window.MEDLEY) return;
@@ -138,17 +138,13 @@ async function startMusic() {
     const gz = Uint8Array.from(atob(window.TITLE_WASM_GZ), c => c.charCodeAt(0));
     const w = new Uint8Array(await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
     await wasm_bindgen({ module_or_path: w });
-    const M = window.MEDLEY, B4 = Uint32Array.from([1, 2, 3, 4, 5, 6, 7, 8]);
-    const band = new wasm_bindgen.Band(music.ctx.sampleRate, 3, M[0].text, B4); band.set_heat(5); band.set_soli(true);
-    let cur = 0, queued = -1;
+    const M = window.MEDLEY[0], B = Uint32Array.from({ length: M.bars }, (_, i) => i + 1);
+    const band = new wasm_bindgen.Band(music.ctx.sampleRate, 3, M.text, B); band.set_heat(5); band.set_soli(true);
     const gain = music.ctx.createGain(); gain.gain.value = 0.7; gain.connect(music.ctx.destination);
     const node = music.ctx.createScriptProcessor(2048, 0, 2);
     node.onaudioprocess = e => {
       const l = e.outputBuffer.getChannelData(0), r = e.outputBuffer.getChannelData(1);
       try {
-        const c = band.clock(), serial = c[6], bar = c[5];
-        if (serial > cur) cur = serial;
-        if (serial === cur && bar % 8 === 7 && queued !== cur) { queued = cur; band.set_loop(M[(cur + 1) % M.length].text, B4); }
         band.fill(l, r);
         if (muted) { l.fill(0); r.fill(0); }
       } catch (err) { l.fill(0); r.fill(0); }

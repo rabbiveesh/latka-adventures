@@ -169,10 +169,11 @@ impl Band {
         t + left.max(1)
     }
     fn e(&mut self) -> &mut Engine { &mut self.parts[self.main].e }
-    fn soli_to(e: &mut Engine, n: usize) {
+    /// `n`: a new loop's turn, for its own texture (else the band plans the soli itself).
+    fn soli_to(e: &mut Engine, n: Option<usize>) {
         e.post(Input::ForceUpper(None));
         e.post(Input::ForceChorus(Some(Call { chorus: Chorus::Soli, key_up: false })));
-        e.post(Input::ForceSoli(Some(SOLIS[n % SOLIS.len()])));
+        if let Some(n) = n { e.post(Input::ForceSoli(Some(SOLIS[n % SOLIS.len()]))); }
     }
     fn gains_to(e: &mut Engine, g: &[f32; 12]) {
         for ch in [4usize, 0, 1, 2, 3, 5, 6, 7, 8, 9, 10, 11] { e.post(Input::SetChannelGain { ch: ch as u8, gain: g[ch] }); }
@@ -208,7 +209,7 @@ impl Band {
         let f = 0.35 + 0.07 * self.heat.min(8) as f32;
         e.post(Input::SetFreedom { lead: f * 0.5, comp: f, bass: f, drums: f, dynamics: 0.3 + 0.06 * self.heat.min(8) as f32 });
         Self::gains_to(&mut e, &gains(self.heat));
-        if self.soli { Self::soli_to(&mut e, self.solis); }
+        if self.soli { Self::soli_to(&mut e, Some(self.solis)); }
         self.parts.push(Part { e, at, stop: None, bars });
         self.main = self.parts.len() - 1;
         // drop the long-finished parts
@@ -221,7 +222,7 @@ impl Band {
     /// Every loop from now on is a soli chorus: the tune in counterpoint (the title medley).
     pub fn set_soli(&mut self, on: bool) {
         self.soli = on;
-        if on { let n = self.solis; Self::soli_to(self.e(), n); }
+        if on { Self::soli_to(self.e(), None); }
     }
 
     pub fn set_heat(&mut self, w: u32) {

@@ -70,28 +70,28 @@ def state_before(bars, n):
             elif tok[0] == 'v': st['v'] = tok
             elif tok[0] == '@': st['@'] = tok
     return ' '.join(x for x in [st['v'], st['@'], f"o{st['o']}" if st['o'] is not None else None] if x)
-out = []
+# One song (Veesh): the eight clips stitched end to end, 64 bars, so the band plans its
+# choruses (a soli, say) across the whole chart instead of starting over each tune.
+parts, head, inst = {}, None, None
 for lid, f, pick, semi in TUNES:
     pick = list(pick)
-    text = open(C + f).read()
-    res = ''
-    for name, lines in sections(text):
+    for name, lines in sections(open(C + f).read()):
         if name in ('chords', 'pulse1', 'pulse2', 'triangle', 'noise'):
             bars = bars_of(lines)
-            got = []
             for k, n in enumerate(pick):
                 b = re.sub(r'&\s*$', '', bars[n - 1])
                 if name == 'noise' and k == len(pick) - 1: b = FILL
                 if k == 0 and name != 'chords': b = state_before(bars, n) + ' ' + b
                 if name == 'chords': b = tr_chords(b, semi)
                 elif name != 'noise': b = tr_mml(b, semi)
-                got.append(b)
-            res += lines[0] + '\n' + ('| ' if name == 'chords' else '') + ' | '.join(got) + ' |\n\n'
-        elif name == 'song':
-            fix = lambda l: re.sub(r'^key\s*=.*', 'key = ' + ('A' if semi in (0, 4) or lid == 'donut' else 'C'), re.sub(r'^bpm\s*=.*', f'bpm = {BPM}', re.sub(r'^loop\s*=.*', 'loop = yes', l)))
-            res += '\n'.join(fix(l) for l in lines) + '\n'
-        else:
-            res += '\n'.join(lines) + '\n'
-    out.append({'id': lid, 'text': res})
-open(ROOT / 'web' / 'medley.js', 'w').write('window.MEDLEY = ' + json.dumps(out) + ';\n')
-
+                parts.setdefault(name, []).append(b)
+        elif name == 'song' and head is None:
+            head = [l for l in lines if not re.match(r'^(title|bpm|swing|key|loop)\s*=', l.strip())]
+        elif name == 'instruments' and inst is None:
+            inst = lines
+song = head[:1] + ['title = Latka Adventures medley', f'bpm = {BPM}', 'swing = 0.3', 'key = A', 'loop = yes'] + head[1:]
+text = '\n'.join(song) + '\n' + '\n'.join(inst) + '\n'
+for name in ('chords', 'pulse1', 'pulse2', 'triangle', 'noise'):
+    bars = parts[name]
+    text += f'[{name}]\n' + ''.join(('| ' if name == 'chords' else '') + ' | '.join(bars[i:i + 4]) + ' |\n' for i in range(0, len(bars), 4)) + '\n'
+open(ROOT / 'web' / 'medley.js', 'w').write('window.MEDLEY = ' + json.dumps([{'id': 'medley', 'bars': len(parts['chords']), 'text': text}]) + ';\n')

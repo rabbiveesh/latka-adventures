@@ -13,6 +13,6 @@ the level whose mechanic unlocks the finish. Cartoonish and silly, never scary.
 - `scripts/build.sh` builds `dist/`; `main` deploys to GitHub Pages at latka.veesh.me
   (`dist/CNAME`). A level's win calls `LATKA.done()` (`web/latka.js`), which saves progress and
   goes back to the level select.
-- The title screen plays a medley (`scripts/medley.py` writes `web/medley.js`: eight bars of each level tune, verse then the next one's chorus, all in A minor or C at 176 bpm;
-  rerun it when a tune changes) on the Al HaNissim level's band, which swaps loops at a bar line.
+- The title screen plays a medley (`scripts/medley.py` writes `web/medley.js`: eight bars of each level tune, verse then the next one's chorus, all in A minor or C at 176 bpm, stitched into one 64-bar song played as a soli;
+  rerun it when a tune changes) on the Al HaNissim level's band.
 - Run cargo under `nice -n 15`. Never run `cargo fmt` over the repo.
