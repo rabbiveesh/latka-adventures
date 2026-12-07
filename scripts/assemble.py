@@ -14,7 +14,10 @@ shutil.copytree(root / 'web', dist)
 
 HEAD = ('<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
         '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'
-        '<script src="../../latka.js"></script>\n')
+        '<script src="../../latka.js"></script>\n'
+        # The level pages are the standalone pages with their write-up; in the game only the box
+        # shows (latka.js), so keep the page hidden until it's in game mode: no flash of the write-up.
+        '<style>html:not(.test) { background: #000; } html:not(.test) body:not(.full) { visibility: hidden; }</style>\n')
 for level in sorted((root / 'levels').iterdir()):
     lid = level.name
     page = (level / 'game.html').read_text()

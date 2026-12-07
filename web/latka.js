@@ -14,6 +14,7 @@
     back() { home('from=' + id); },
   };
   const test = new URLSearchParams(location.search).has('test');
+  if (test) document.documentElement.classList.add('test');
   document.addEventListener('DOMContentLoaded', () => {
     if (test) return;
     document.body.classList.add('full');
