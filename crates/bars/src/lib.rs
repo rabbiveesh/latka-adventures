@@ -138,7 +138,7 @@ fn one_shot(text: &str, rate: u32, seed: u32) -> Result<Engine, JsValue> {
 }
 
 #[wasm_bindgen]
-pub struct Band { serial_base: usize, parts: Vec<Part>, main: usize, rate: u32, seed: u32, heat: u32, wave: Wavetable, t: u64, buf: Vec<Frame>, log: Vec<f64>, logging: bool, tagged: bool }
+pub struct Band { serial_base: usize, parts: Vec<Part>, main: usize, rate: u32, seed: u32, heat: u32, wave: Wavetable, t: u64, buf: Vec<Frame>, log: Vec<f64>, logging: bool, tagged: bool, soli: bool }
 
 impl Band {
     fn engine(text: &str, rate: u32, seed: u32) -> Result<Engine, JsValue> {
@@ -162,6 +162,10 @@ impl Band {
         t + left.max(1)
     }
     fn e(&mut self) -> &mut Engine { &mut self.parts[self.main].e }
+    fn soli_to(e: &mut Engine) {
+        e.post(Input::ForceUpper(None));
+        e.post(Input::ForceChorus(Some(Call { chorus: Chorus::Soli, key_up: false })));
+    }
     fn gains_to(e: &mut Engine, g: &[f32; 12]) {
         for ch in [4usize, 0, 1, 2, 3, 5, 6, 7, 8, 9, 10, 11] { e.post(Input::SetChannelGain { ch: ch as u8, gain: g[ch] }); }
     }
@@ -175,7 +179,7 @@ impl Band {
         let e = Self::engine(text, rate, seed)?;
         let parts = vec![Part { e, at: 0, stop: None, bars }];
         let tables = Horn::ALL.map(table);
-        let mut b = Band { serial_base: 0, parts, main: 0, rate, seed, heat: 0, wave: Wavetable { rate: rate as f32, tables, voices: Vec::new(), gains: [0.0; 12] }, t: 0, buf: Vec::new(), log: Vec::new(), logging: false, tagged: false };
+        let mut b = Band { serial_base: 0, parts, main: 0, rate, seed, heat: 0, wave: Wavetable { rate: rate as f32, tables, voices: Vec::new(), gains: [0.0; 12] }, t: 0, buf: Vec::new(), log: Vec::new(), logging: false, tagged: false, soli: false };
         b.set_heat(0);
         Ok(b)
     }
@@ -194,6 +198,7 @@ impl Band {
         let f = 0.35 + 0.07 * self.heat.min(8) as f32;
         e.post(Input::SetFreedom { lead: f * 0.5, comp: f, bass: f, drums: f, dynamics: 0.3 + 0.06 * self.heat.min(8) as f32 });
         Self::gains_to(&mut e, &gains(self.heat));
+        if self.soli { Self::soli_to(&mut e); }
         self.parts.push(Part { e, at, stop: None, bars });
         self.main = self.parts.len() - 1;
         // drop the long-finished parts
@@ -203,6 +208,12 @@ impl Band {
     }
 
     /// How many bars found (halved), 0-8: the band heats up.
+    /// Every loop from now on is a soli chorus: the tune in counterpoint (the title medley).
+    pub fn set_soli(&mut self, on: bool) {
+        self.soli = on;
+        if on { Self::soli_to(self.e()); }
+    }
+
     pub fn set_heat(&mut self, w: u32) {
         self.heat = w;
         let f = 0.35 + 0.07 * w.min(8) as f32;

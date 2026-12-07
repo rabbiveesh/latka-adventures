@@ -43,7 +43,7 @@ def tr_mml(bar, k):
             i = j; continue
         out.append(c); i += 1
     return ''.join(out)
-BPM = 200  # one tempo for the whole medley: the briskest of the tunes (Oy Chanukah)
+BPM = 176  # one tempo for the whole medley (Veesh picked 176 over 200)
 FILL = 'k8 s16 s16 s8 s8 k8 s8 s16 s16 s8'
 def sections(text):
     secs, cur = [], ['', []]
