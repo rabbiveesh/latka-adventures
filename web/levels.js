@@ -5,7 +5,7 @@ window.LEVELS = [
   { id: 'elephant', name: 'The Battle', blurb: 'Ride Pilpel into battle.' },
   { id: 'temple', name: 'The Sealed Jug', blurb: 'Clean up the Beis HaMikdash.' },
   { id: 'shamash', name: 'The Shamash', blurb: 'Light the eight candles.' },
-  { id: 'bars', name: 'Al HaNissim', blurb: 'Collect the song, bar by bar.' },
+  { id: 'bars', name: 'Al HaNissim', blurb: 'Find the bars, ride the scroll.' },
   { id: 'donut', name: 'The Donut Descent', blurb: 'Every flavour, all the way down.' },
   { id: 'fire', name: 'Aish', blurb: 'Hot pots and flames.' },
 ];
