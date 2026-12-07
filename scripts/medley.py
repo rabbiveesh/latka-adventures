@@ -4,17 +4,17 @@
 import re, json
 import pathlib
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-C = str(ROOT / 'crates') + '/'
+C = str(ROOT / 'crates' / 'latka' / 'music') + '/'
 # (id, song, bars, semitones): 8 bars each, a verse leading into the next tune's chorus, all in
 # one key: minor tunes in A minor, major ones in its relative C major.
-TUNES = [('cheese', 'cheese/yevanim1.song', range(1, 9), 0),      # verse, Am
-         ('dreidel', 'dreidel/dreidel.song', range(9, 17), -2),   # chorus, D -> C
-         ('elephant', 'elephant/yevanim2.song', range(1, 9), 0),  # verse, Am
-         ('temple', 'temple/kankanim.song', range(17, 25), 4),    # chorus, Fm -> Am
-         ('shamash', 'shamash/maoz_tzur_44.song', range(1, 9), -5),  # verse, F -> C
-         ('bars', 'bars/al_hanissim.song', range(9, 17), 0),      # chorus, Am
-         ('donut', 'donut/oy_chanukah.song', range(1, 9), -2),    # verse, Bm -> Am
-         ('fire', 'fire/sevivon.song', range(9, 17), 0)]          # chorus, Am
+TUNES = [('cheese', 'yevanim1.song', range(1, 9), 0),      # verse, Am
+         ('dreidel', 'dreidel.song', range(9, 17), -2),   # chorus, D -> C
+         ('elephant', 'yevanim2.song', range(1, 9), 0),  # verse, Am
+         ('temple', 'kankanim.song', range(17, 25), 4),    # chorus, Fm -> Am
+         ('shamash', 'maoz_tzur_44.song', range(1, 9), -5),  # verse, F -> C
+         ('bars', 'al_hanissim.song', range(9, 17), 0),      # chorus, Am
+         ('donut', 'oy_chanukah.song', range(1, 9), -2),    # verse, Bm -> Am
+         ('fire', 'sevivon.song', range(9, 17), 0)]          # chorus, Am
 NAMES = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B']
 MML = ['c', 'c+', 'd', 'e-', 'e', 'f', 'f+', 'g', 'a-', 'a', 'b-', 'b']
 PC = {'c': 0, 'd': 2, 'e': 4, 'f': 5, 'g': 7, 'a': 9, 'b': 11}

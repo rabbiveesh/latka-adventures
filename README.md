@@ -11,9 +11,16 @@ Play it at **https://latka.veesh.me**.
     scripts/build.sh          # needs the pinned toolchain and wasm-bindgen-cli 0.2.129
     python3 -m http.server -d dist 8000
 
-- `levels/<id>/game.html`: each level, a plain JS canvas game (`/*GLUE*/` is where its band's
-  wasm-bindgen glue goes).
-- `crates/<id>/`: each level's band, a small wasm crate on bandstand with that level's songs.
-- `web/`: the title screen and level select (`levels.js` lists the levels in order) and
-  `latka.js`, the bit each level loads to go back to the select and save progress.
-- `scripts/assemble.py` puts it together into `dist/`. Pushing to `main` deploys to GitHub Pages.
+The game is one page running one wasm:
+
+- `web/`: the page. `index.html`, and `latka.js`: the title, the level select, progress (saved in
+  the browser), the title music, and mounting a level when you pick one (`#<level id>` in the
+  address). `levels.js` lists the levels in order; `medley.js` is the title's medley
+  (`scripts/medley.py` writes it).
+- `levels/<id>.js`: each level, a plain JS canvas game that registers itself with
+  `LATKA.level(id, view, mount)`: its touch zones and pad, and a function the page calls with a
+  `host` (its band class, the audio, events and frames that stop when you leave, `done()`).
+- `crates/latka/`: every level's band in one wasm crate on bandstand, a module per level
+  (exported as `BarsBand`, `CheeseBand`, ...), the songs in `music/`.
+- `scripts/build.sh` puts it together into `dist/`. Pushing to `main` deploys to GitHub Pages.
+- Bots: open `/?test&all=1#<id>` and drive `window.TEST` (the level mounts without running its frames).
