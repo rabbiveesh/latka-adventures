@@ -139,7 +139,7 @@ async function startMusic() {
     const w = new Uint8Array(await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
     await wasm_bindgen({ module_or_path: w });
     const M = window.MEDLEY[0], B = Uint32Array.from({ length: M.bars }, (_, i) => i + 1);
-    const band = new wasm_bindgen.Band(music.ctx.sampleRate, 3, M.text, B); band.set_heat(5); band.set_soli(true);
+    const band = new wasm_bindgen.Band(music.ctx.sampleRate, 3, M.text, B); band.set_heat(LEVELS.filter(l => progress[l.id]).length); band.set_soli(true);   // the band lets go more with each level cleared (freedom 0.35 -> 0.91)
     const gain = music.ctx.createGain(); gain.gain.value = 0.7; gain.connect(music.ctx.destination);
     const node = music.ctx.createScriptProcessor(2048, 0, 2);
     node.onaudioprocess = e => {
