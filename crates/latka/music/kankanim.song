@@ -1,7 +1,7 @@
 ; Kankanim (traditional), the Yevanim one: "Yevanim nikbetzu alai... u'fartzu chomot migdalai, v'timu kol
 ; ha-shmanim" with the crowd's kan-ka-NIM on every long note. From the lead sheet Veesh sent (F minor,
 ; quarter = 165, written square: the band swings it), the repeats written out: A A' B B', 32 bars. The comp
-; answers "kan-ka-NIM!" (dotted, march-style, as the crowd sings it) on the chorus's long notes, only there (bars [18, 20, 24, 26, 28, 32]).
+; answers "kan-ka-NIM!" (kan on 2 for two triplets, ka on the third, NIM a half on 3: Veesh 2026-12-08; the level band plays it on the horns, loud) on the chorus's long notes, only there (bars [18, 20, 24, 26, 28, 32]).
 
 [song]
 title = Kankanim (traditional)
@@ -50,10 +50,10 @@ v7 @2 r4 o4 {f a- c}8 r8 r4 o4 {e g c}8 r8 | r4 o4 {f a- c}8 r8 r4 o4 {f a- c}8 
 r4 o4 {f b- d-}8 r8 r4 o4 {f b- d-}8 r8 | r4 o4 {g- b- d-}8 r8 r4 o4 {g- b- d-}8 r8 | r4 o4 {e g c}8 r8 r4 o4 {e g c}8 r8 | r4 o4 {f a- c}8 r8 r4 o4 {e g c}8 r8 |   ; 5-8
 r4 o4 {f a- c}8 r8 r4 o4 {e g c}8 r8 | r4 o4 {f a- c}8 r8 r4 o4 {f a- c}8 r8 | r4 o4 {f a- c}8 r8 r4 o4 {e g c}8 r8 | r4 o4 {f a- c}8 r8 r4 o4 {e- f a}8 r8 |   ; 9-12
 r4 o4 {f b- d-}8 r8 r4 o4 {f b- d-}8 r8 | r4 o4 {g- b- d-}8 r8 r4 o4 {g- b- d-}8 r8 | r4 o4 {e g c}8 r8 r4 o4 {e b- c}8 r8 | r4 o4 {f a- c}8 r8 r4 o4 {e- g b-}8 r8 |   ; 13-16
-r4 o4 {e- a- c}8 r8 r4 o4 {e- g b-}8 r8 | r2 o4 {e- a- c}8. o4 {e- a- c}16 o4 {e- a- c}4 | r4 o4 {e- a- c}8 r8 r4 o4 {e- f a}8 r8 | r2 o4 {f b- d-}8. o4 {f b- d-}16 o4 {f b- d-}4 |   ; 17-20
-r4 o4 {f b- d-}8 r8 r4 o4 {g- b- d-}8 r8 | r4 o4 {f a- c}8 r8 r4 o4 {f a- d-}8 r8 | r4 o4 {e- g b-}8 r8 r4 o4 {e- g b-}8 r8 | r2 o4 {e- g b-}8. o4 {e- g b-}16 o4 {e- g b-}4 |   ; 21-24
-r4 o4 {e- a- c}8 r8 r4 o4 {e- g b-}8 r8 | r2 o4 {e- a- c}8. o4 {e- a- c}16 o4 {e- a- c}4 | r4 o4 {e- a- c}8 r8 r4 o4 {e- f a}8 r8 | r2 o4 {f b- d-}8. o4 {f b- d-}16 o4 {f b- d-}4 |   ; 25-28
-r4 o4 {f b- d-}8 r8 r4 o4 {g- b- d-}8 r8 | r4 o4 {f a- c}8 r8 r4 o4 {f a- d-}8 r8 | r4 o4 {e g c}8 r8 r4 o4 {e b- c}8 r8 | r2 o4 {f a- c}8. o4 {f a- c}16 o4 {f a- c}4 |   ; 29-32
+r4 o4 {e- a- c}8 r8 r4 o4 {e- g b-}8 r8 | v14 r4 o4 {e- a- c}6 o4 {e- a- c}12 o4 {e- a- c}2 v7 | r4 o4 {e- a- c}8 r8 r4 o4 {e- f a}8 r8 | v14 r4 o4 {f b- d-}6 o4 {f b- d-}12 o4 {f b- d-}2 v7 |   ; 17-20
+r4 o4 {f b- d-}8 r8 r4 o4 {g- b- d-}8 r8 | r4 o4 {f a- c}8 r8 r4 o4 {f a- d-}8 r8 | r4 o4 {e- g b-}8 r8 r4 o4 {e- g b-}8 r8 | v14 r4 o4 {e- a- c}6 o4 {e- a- c}12 o4 {e- g b-}2 v7 |   ; 21-24
+r4 o4 {e- a- c}8 r8 r4 o4 {e- g b-}8 r8 | v14 r4 o4 {e- a- c}6 o4 {e- a- c}12 o4 {e- a- c}2 v7 | r4 o4 {e- a- c}8 r8 r4 o4 {e- f a}8 r8 | v14 r4 o4 {f b- d-}6 o4 {f b- d-}12 o4 {f b- d-}2 v7 |   ; 25-28
+r4 o4 {f b- d-}8 r8 r4 o4 {g- b- d-}8 r8 | r4 o4 {f a- c}8 r8 r4 o4 {f a- d-}8 r8 | r4 o4 {e g c}8 r8 r4 o4 {e b- c}8 r8 | v14 r4 o4 {f a- c}6 o4 {f a- c}12 o4 {f a- c}2 v7 |   ; 29-32
 
 [triangle]
 o2 f4 r4 o3 c4 r4 | o2 f4 r4 o3 c4 r4 | o2 f4 r4 o3 c4 r4 | o2 f4 r4 o2 f4 r4 |   ; 1-4
@@ -70,8 +70,8 @@ v9 x8 h8 s8 h8 k8 h8 s8 h8 | k8 h8 s8 h8 k8 h8 s8 h8 | k8 h8 s8 h8 k8 h8 s8 h8 |
 k8 h8 s8 h8 k8 h8 s8 h8 | k8 h8 s8 h8 k8 h8 s8 h8 | k8 h8 s8 h8 k8 h8 s8 h8 | k8 h8 s8 h8 k8 h8 s8 h8 |   ; 5-8
 k8 h8 s8 h8 k8 h8 s8 h8 | k8 h8 s8 h8 k8 h8 s8 h8 | k8 h8 s8 h8 k8 h8 s8 h8 | k8 h8 s8 h8 k8 h8 s8 h8 |   ; 9-12
 k8 h8 s8 h8 k8 h8 s8 h8 | k8 h8 s8 h8 k8 h8 s8 h8 | k8 h8 s8 h8 k8 h8 s8 h8 | k8 h8 s8 h8 k8 h8 s8 h8 |   ; 13-16
-x8 h8 s8 h8 k8 h8 s8 h8 | k8 h8 s8 h8 x8. s16 x4 | k8 h8 s8 h8 k8 h8 s8 h8 | k8 h8 s8 h8 x8. s16 x4 |   ; 17-20
-k8 h8 s8 h8 k8 h8 s8 h8 | k8 h8 s8 h8 k8 h8 s8 h8 | k8 h8 s8 h8 k8 h8 s8 h8 | k8 h8 s8 h8 x8. s16 x4 |   ; 21-24
-k8 h8 s8 h8 k8 h8 s8 h8 | k8 h8 s8 h8 x8. s16 x4 | k8 h8 s8 h8 k8 h8 s8 h8 | k8 h8 s8 h8 x8. s16 x4 |   ; 25-28
-k8 h8 s8 h8 k8 h8 s8 h8 | k8 h8 s8 h8 k8 h8 s8 h8 | k8 h8 s8 h8 k8 h8 s8 h8 | x8 s8 s8 s8 x4 r4 |   ; 29-32
+x8 h8 s8 h8 k8 h8 s8 h8 | v13 k4 x6 s12 x2 v9 | k8 h8 s8 h8 k8 h8 s8 h8 | v13 k4 x6 s12 x2 v9 |   ; 17-20
+k8 h8 s8 h8 k8 h8 s8 h8 | k8 h8 s8 h8 k8 h8 s8 h8 | k8 h8 s8 h8 k8 h8 s8 h8 | v13 k4 x6 s12 x2 v9 |   ; 21-24
+k8 h8 s8 h8 k8 h8 s8 h8 | v13 k4 x6 s12 x2 v9 | k8 h8 s8 h8 k8 h8 s8 h8 | v13 k4 x6 s12 x2 v9 |   ; 25-28
+k8 h8 s8 h8 k8 h8 s8 h8 | k8 h8 s8 h8 k8 h8 s8 h8 | k8 h8 s8 h8 k8 h8 s8 h8 | v13 x4 x6 s12 x4 r4 v9 |   ; 29-32
 
