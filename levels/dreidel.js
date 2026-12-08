@@ -250,6 +250,9 @@ function collides(x, y, w, h) {
 const overlaps = (x0, x1, y0, y1) => P.x + P.w / 2 > x0 && P.x - P.w / 2 < x1 && P.y > y0 && P.y - P.h < y1;
 
 function goTo(name, x, y) {
+  // the area you leave stops while you're away: its Yavanim drop the show (its dreidel's gone)
+  // and their chatter, so you never come back to a crowd frozen mid-bet
+  if (yavanim) for (const y of yavanim) { if (y.state === 'watch' || y.state === 'react') { y.state = 'return'; y.spin = null; } y.sayT = 0; }
   useArea(name);
   P.x = x; P.y = y; P.vx = 0; P.vy = 0;
   S.trail = []; S.area = name;
@@ -680,7 +683,7 @@ function draw() {
   if (fade > 0) { g.fillStyle = `rgba(0,0,0,${fade / 0.3})`; g.fillRect(0, 0, W, H); }
   bubs = [];
   if (S.sayT > 0 && S.say && S.found) { const sx = S.out ? S.out.x : S.x, sy = S.out ? S.out.y : S.y; bubble(S.say, sx - cx, sy - 22); }
-  for (const y of yavanim) if (y.sayT > 0 && y.say && y.state !== 'gone') bubble(y.say, y.x - cx, y.y - 32);
+  for (const y of yavanim) if (y.sayT > 0 && y.say && y.state !== 'gone' && y.x > cx - 8 && y.x < cx + W + 8) bubble(y.say, y.x - cx, y.y - 32);
   if (A.name === 'hills' && YEHUDA.sayT > 0) bubble(YEHUDA.say, YEHUDA.x - cx, YEHUDA.y - 36);
   if (A.name === 'rashbi' && RASHBI.sayT > 0) bubble(RASHBI.say, (RASHBI.who === 'e' ? RASHBI.x + 26 : RASHBI.x) - cx, 12 * T - 22);
   if (splashT > 0) wrongCave(t);
