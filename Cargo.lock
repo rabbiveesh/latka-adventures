@@ -378,7 +378,7 @@ checksum = "f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53"
 [[package]]
 name = "bandstand"
 version = "0.1.0"
-source = "git+https://github.com/rabbiveesh/nat-han-adventures?rev=15bcaaa#15bcaaa8f360e681135325bf30deddab30821c2d"
+source = "git+https://github.com/rabbiveesh/nat-han-adventures?rev=d9e5a41#d9e5a4161f0311472f1a3f787bab764b8208dfa3"
 
 [[package]]
 name = "bevy"
