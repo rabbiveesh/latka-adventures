@@ -254,6 +254,10 @@ card(6, 116, 10); box(120, 121, 8, 9, '#'); box(122, 123, 6, 9, '#');
 bridge(124, 6, -1);
 box(132, 142, 4, 5, '#'); card(13, 137, 4); things.gold = { x: 141 * T + 8, y: 4 * T, got: false };
 card(2, 128, 10); card(8, 146, 10);
+// the climb back (Veesh 2026-12-08: drop off the high road and you were stuck under the
+// ramparts with bar 13 up there): a low bridge up the far end. Bars 10 and 14 (you hold
+// them by now) open on D5, a stone level with the ramparts' foot; or Kinny holds one.
+bridge(143, 9);
 for (const x of [114, 118, 121, 126, 130, 134, 139, 143, 149]) drop(x, x >= 132 && x <= 140 ? 2 : x === 121 ? 6 : 8);
 station(151, 2, 1);
 // 4 · the tower: a stair up the tower, a bridge off its top, the last cards
@@ -263,10 +267,14 @@ bridge(181, 8); box(189, 190, 8, 9, '#'); box(191, 192, 6, 9, '#'); card(16, 185
 card(15, 196, 10);
 for (const x of [170, 174, 177, 183, 187, 190, 194, 198]) drop(x, x >= 181 && x <= 188 ? 3 : x >= 175 && x <= 180 ? 2 : 8);
 station(201, 3, 1);
-// 5 · the gate
-ground(212, 231, 10); lamp(215, 10);
-const GATE = 224;
-box(GATE, GATE, 0, 9, 'G'); box(GATE + 1, 231, 0, 9, '#');
+// 5 · the gate, up the song (Veesh 2026-12-08): the whole tune, in order, as two bridges, up
+// the low one to the ledge, back along the high one to the gate on the top ledge
+ground(212, 231, 10); lamp(216, 10);
+bridge(215, 9); box(223, 224, 6, 9, '#'); box(225, 231, 0, 9, '#');
+bridge(215, 5, -1); box(213, 214, 3, 4, '#');
+const GATE = 213;
+box(GATE, GATE, 1, 2, 'G');
+const atGate = () => P.x < (GATE + 1) * T + 4 && P.y <= 3 * T + 1;
 for (const x of [41, 50, 97, 106, 153, 162, 203, 212]) box(x, x, 0, 9, '#');
 const solidCh = ch => ch === '#' || ch === 'a' || ch === 'S' || ch === 'G' && !game.open;
 function tileAt(px, py) { const x = Math.floor(px / T), y = Math.floor(py / T); if (x < 0 || x >= COLS || y < 0 || y >= ROWS) return ' '; return map[y][x]; }
@@ -448,7 +456,7 @@ function update(dt) {
   const G = things.gold;
   if (G && !G.got && Math.abs(G.x - P.x) < 12 && Math.abs(G.y - 6 - (P.y - 6)) < 12) { G.got = true; game.gold = true; bandHit(); say('The golden note!', 2); for (let i = 0; i < 16; i++) parts.push({ x: G.x, y: G.y - 6, vx: (Math.random() - .5) * 120, vy: -Math.random() * 120, t: .8, c: i % 2 ? '#ffd700' : '#fff6c0' }); }
   for (const l of things.lamps) if (Math.abs(l.x - P.x) < 14 && Math.abs(l.y - P.y) < 24 && check.x !== l.x) { check = { x: l.x, y: l.y }; l.flare = game.t; }
-  if (game.open && P.x > GATE * T - 10 && game.state === 'play') win();
+  if (game.open && atGate() && game.state === 'play') win();
   for (const st of STATIONS) if (game.state === 'play' && P.ground && Math.abs(P.y - 10 * T) < 2 && (st.dir > 0 ? P.x > st.x + 2 && P.x < st.x + 2 * T : P.x < st.x - 2 && P.x > st.x - 2 * T)) { startRide(st); break; }
   const nh = Math.min(8, Math.floor(order.length / 2));
   if (nh !== heat) { heat = nh; if (band) band.set_heat(heat); }
@@ -484,7 +492,7 @@ function toggleHold() {
 function win() {
   game.state = 'won'; winT = 0; bandHit(); if (band) band.end();
   say('Al hanissim!', 3);
-  for (let i = 0; i < 30; i++) parts.push({ x: GATE * T, y: 4 * T, vx: (Math.random() - .5) * 140, vy: -60 - Math.random() * 120, t: 1.2, c: i % 2 ? '#ffd84a' : '#9ac0ff' });
+  for (let i = 0; i < 30; i++) parts.push({ x: GATE * T + 8, y: 2 * T, vx: (Math.random() - .5) * 140, vy: -60 - Math.random() * 120, t: 1.2, c: i % 2 ? '#ffd84a' : '#9ac0ff' });
 }
 function updateBridges(h) {
   // write the sounding bar's eighth into every bridge
@@ -574,7 +582,7 @@ function draw() {
     }
   }
   // the gate's menorah, lit by the bars you hold
-  { const mx = (GATE - 4) * T, my = 0.6 * T; g.fillStyle = '#c89a40'; g.fillRect(mx - 1, my, 3, 2 * T); g.fillRect(mx - 30, my + 2, 61, 2);
+  { const mx = 228 * T, my = 3.2 * T; g.fillStyle = '#c89a40'; g.fillRect(mx - 1, my, 3, 2 * T); g.fillRect(mx - 30, my + 2, 61, 2);
     for (let i = 0; i < 9; i++) { const lx = mx - 28 + i * 7; g.fillRect(lx, my - 4, 2, 6); if (game.open || i === 4) { g.fillStyle = '#ffb53a'; g.beginPath(); g.ellipse(lx + 1, my - 7, 1.5, 3 + Math.sin(t * 9 + i), 0, 0, Math.PI * 2); g.fill(); g.fillStyle = '#c89a40'; } } }
   // the note bridges
   for (const br of bridges) {
@@ -608,7 +616,7 @@ function draw() {
   for (const c of things.cards) if (!c.got) drawCard(c.x, c.y, c.n, t);
   if (!K.found) { drawKinny(K.x, K.y, t, 1, false); g.fillStyle = '#fff'; g.font = '8px "Press Start 2P"'; g.fillText('?', K.x - 3, K.y - 24 - Math.abs(Math.sin(t * 3)) * 3); }
   else drawKinny(K.x, K.y - Math.abs(Math.sin(K.bob * 6)) * 1.5, t, K.face, !!held);
-  if (game.state !== 'title' && !(game.state === 'won' && P.x > GATE * T + 6)) {
+  if (game.state !== 'title' && !(game.state === 'won' && atGate())) {
     const lx = Math.round(P.x - 8), ly = Math.round(P.y - 11);
     g.fillStyle = '#6e3f0f'; const ph = Math.sin(P.walk);
     if (P.ground) { g.fillRect(lx + 4 + Math.round(ph * 1.5), ly + 10, 2, 2); g.fillRect(lx + 10 - Math.round(ph * 1.5), ly + 10, 2, 2); }
@@ -636,7 +644,7 @@ function draw() {
     g.fillStyle = '#f2cf6e'; const s = '•' + game.drops + (game.deaths ? ' ✕' + game.deaths : ''); g.fillText(s, W - 6 - g.measureText(s).width, 16);
   }
   if (game.state === 'title') cardBox(['AL HANISSIM', '(ride the scroll)', '', 'The tune is in pieces.', 'You hear only the bars you find,', 'in the order you find them,', 'and they are the road out.', '← → run   ↑ jump', 'Space: Kinny holds the bar', '', 'tap or press a key']);
-  if (game.state === 'won' && winT > 1.2) cardBox(['AL HANISSIM!', '', 'All sixteen bars, in order at last,', 'and they rolled you to the gate.', 'oil drops ' + game.drops + '   falls ' + game.deaths, game.gold ? 'and the GOLDEN NOTE!' : 'a golden note hides under a tile...', 'time ' + Math.floor(game.timer / 60) + ':' + String(Math.floor(game.timer % 60)).padStart(2, '0'), winT > 3 ? 'tap to play again' : '']);
+  if (game.state === 'won' && winT > 1.2) cardBox(['AL HANISSIM!', '', 'All sixteen bars, in order at last,', 'and you climbed them to the gate.', 'oil drops ' + game.drops + '   falls ' + game.deaths, game.gold ? 'and the GOLDEN NOTE!' : 'a golden note hides under a tile...', 'time ' + Math.floor(game.timer / 60) + ':' + String(Math.floor(game.timer % 60)).padStart(2, '0'), winT > 3 ? 'tap to play again' : '']);
 }
 // ---------- drawing the ride ----------
 // You ride left to right (or right to left going back): ride space `u` is screen x, mirrored back.
