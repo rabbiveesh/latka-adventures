@@ -5,7 +5,7 @@ version = 4
 [[package]]
 name = "bandstand"
 version = "0.1.0"
-source = "git+https://github.com/rabbiveesh/nat-han-adventures?rev=15bcaaa#15bcaaa8f360e681135325bf30deddab30821c2d"
+source = "git+https://github.com/rabbiveesh/nat-han-adventures?rev=d9e5a41#d9e5a4161f0311472f1a3f787bab764b8208dfa3"
 
 [[package]]
 name = "bumpalo"
