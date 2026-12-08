@@ -10,7 +10,7 @@ pub struct LevelInfo {
 
 pub const LEVELS: [LevelInfo; 8] = [
     LevelInfo { id: "cheese", name: "Wine and Cheese", blurb: "Yehudis, a goat and a lot of cheese.", ported: true },
-    LevelInfo { id: "dreidel", name: "Little Dreidel", blurb: "Hide the scrolls in the caves.", ported: false },
+    LevelInfo { id: "dreidel", name: "Little Dreidel", blurb: "Hide the scrolls in the caves.", ported: true },
     LevelInfo { id: "elephant", name: "The Battle", blurb: "Ride Pilpel into battle.", ported: false },
     LevelInfo { id: "temple", name: "The Sealed Jug", blurb: "Clean up the Beis HaMikdash.", ported: false },
     LevelInfo { id: "shamash", name: "The Shamash", blurb: "Light the eight candles.", ported: true },
