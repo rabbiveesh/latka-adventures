@@ -134,62 +134,137 @@ pub fn clear_scope(commands: &mut Commands, scoped: &Query<Entity, With<Scoped>>
     }
 }
 
+/// How a level's cards look: the box (x, y, w, h), its colours, and the first line's top.
+#[derive(Clone, Copy)]
+pub struct CardLook {
+    pub rect: (f32, f32, f32, f32),
+    pub bg: &'static str,
+    pub border: &'static str,
+    pub title: &'static str,
+    pub text: &'static str,
+    pub top: f32,
+}
+
+/// The shamash level's card.
+pub const SHAMASH_CARD: CardLook = CardLook { rect: (40.0, 30.0, W as f32 - 80.0, H as f32 - 60.0), bg: "#080614d1", border: "#f0c35a", title: "#f0c35a", text: "#ecebf7", top: 44.0 };
+
 /// The JS's card: a dark box of centred lines, the first in gold (HUD layer, as entities).
 pub fn card(commands: &mut Commands, gfx: &mut Gfx, images: &mut Assets<Image>, lines: &[&str], z: f32) -> Vec<Entity> {
+    card_look(commands, gfx, images, &SHAMASH_CARD, lines, z)
+}
+
+/// A card in a level's own look.
+pub fn card_look(commands: &mut Commands, gfx: &mut Gfx, images: &mut Assets<Image>, look: &CardLook, lines: &[&str], z: f32) -> Vec<Entity> {
     use crate::canvas::c;
-    let (x, y, w, h) = (40.0, 30.0, W as f32 - 80.0, H as f32 - 60.0);
-    let mut out = vec![commands.spawn((rect(c("#080614d1"), w, h), at(x, y, z), HUD, Scoped)).id()];
+    let (x, y, w, h) = look.rect;
+    let mut out = vec![commands.spawn((rect(c(look.bg), w, h), at(x, y, z), HUD, Scoped)).id()];
     for (rx, ry, rw, rh) in [(x, y, w, 1.0), (x, y + h - 1.0, w, 1.0), (x, y, 1.0, h), (x + w - 1.0, y, 1.0, h)] {
-        out.push(commands.spawn((rect(c("#f0c35a"), rw, rh), at(rx, ry, z + 0.1), HUD, Scoped)).id());
+        out.push(commands.spawn((rect(c(look.border), rw, rh), at(rx, ry, z + 0.1), HUD, Scoped)).id());
     }
     for (i, l) in lines.iter().enumerate() {
         if l.is_empty() {
             continue;
         }
-        let img = gfx.text(images, l, if i == 0 { c("#f0c35a") } else { c("#ecebf7") });
-        out.push(commands.spawn((sprite(img), at(W as f32 / 2.0 - text_w(l) / 2.0, 44.0 + i as f32 * 15.0, z + 0.2), HUD, Scoped)).id());
+        let img = gfx.text(images, l, if i == 0 { c(look.title) } else { c(look.text) });
+        out.push(commands.spawn((sprite(img), at(W as f32 / 2.0 - text_w(l) / 2.0, look.top + i as f32 * 15.0, z + 0.2), HUD, Scoped)).id());
     }
     out
+}
+
+/// Where a speech bubble for `text` pointing at screen (x, y) goes: its box's left, top and width.
+pub fn bubble_at(text: &str, x: f32, y: f32) -> (f32, f32, f32) {
+    let w = (W as f32 - 8.0).min(text_w(text) + 10.0);
+    let bx = (x - w / 2.0).clamp(4.0, W as f32 - w - 4.0).round();
+    let by = (y - 14.0).max(4.0).round();
+    (bx, by, w)
+}
+
+/// How a flame is drawn: the candle levels' two-ellipse flame, or Aish's three (a red edge).
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Style {
+    Candle,
+    Fire,
+}
+
+/// Flame pictures: sizes 0.3 to 3.4 (by tenths) by four flickers, each with where its base is.
+#[derive(Resource)]
+pub struct Flames {
+    candle: Vec<([Handle<Image>; 4], Vec2)>,
+    fire: Vec<([Handle<Image>; 4], Vec2)>,
+}
+
+const FLICK: [f32; 4] = [-1.0, -0.33, 0.33, 1.0];
+const SIZES: std::ops::RangeInclusive<usize> = 3..=34;
+
+fn flame_set(images: &mut Assets<Image>, style: Style) -> Vec<([Handle<Image>; 4], Vec2)> {
+    SIZES
+        .map(|k| {
+            let s = k as f32 / 10.0;
+            let (w, h) = ((6.6 * s).ceil() as i32 + 4, (9.0 * s * 1.15).ceil() as i32 + 4);
+            let base = Vec2::new((w / 2) as f32, (h - 2) as f32);
+            let amp = if style == Style::Fire { 0.14 } else { 0.12 };
+            let frames = FLICK.map(|q| {
+                let f = 1.0 + q * amp;
+                bake(images, w, h, |c| match style {
+                    Style::Candle => crate::level::flame(c, base.x, base.y, s, f),
+                    Style::Fire => crate::level::fire_flame(c, base.x, base.y, s, f),
+                })
+            });
+            (frames, base)
+        })
+        .collect()
+}
+
+pub fn bake_flames(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
+    let candle = flame_set(&mut images, Style::Candle);
+    let fire = flame_set(&mut images, Style::Fire);
+    commands.insert_resource(Flames { candle, fire });
+}
+
+impl Flames {
+    fn get(&self, style: Style, size: f32) -> &([Handle<Image>; 4], Vec2) {
+        let set = if style == Style::Fire { &self.fire } else { &self.candle };
+        let k = ((size * 10.0).round() as usize).clamp(*SIZES.start(), *SIZES.end()) - SIZES.start();
+        &set[k]
+    }
+}
+
+/// A flame whose base sits at (x, y) (level or screen pixels; the view may move it or resize it).
+#[derive(Component, Clone, Copy)]
+pub struct Flame {
+    pub style: Style,
+    pub x: f32,
+    pub y: f32,
+    pub size: f32,
+    /// Where it flickers from (the JS's phase: x, plus k for Aish's tiles).
+    pub phase: f32,
+    pub z: f32,
+}
+
+/// A candle flame with its base at (x, y).
+pub fn flame(flames: &Flames, x: f32, y: f32, size: f32, z: f32) -> impl Bundle {
+    fire_or_candle(flames, Style::Candle, x, y, size, x, z)
+}
+
+pub fn fire_or_candle(flames: &Flames, style: Style, x: f32, y: f32, size: f32, phase: f32, z: f32) -> impl Bundle {
+    let (frames, base) = flames.get(style, size);
+    (sprite(frames[0].clone()), at(x - base.x, y - base.y, z), Flame { style, x, y, size, phase, z })
+}
+
+pub fn flicker_flames(clock: Res<Clock>, flames: Res<Flames>, mut q: Query<(&Flame, &mut Sprite, &mut Transform)>) {
+    for (f, mut s, mut tf) in &mut q {
+        let (frames, base) = flames.get(f.style, f.size);
+        let amp = if f.style == Style::Fire { 0.14 } else { 0.12 };
+        let q = (clock.0 * 17.0 + f.phase).sin();
+        let i = FLICK.iter().enumerate().min_by(|a, b| (a.1 - q).abs().total_cmp(&(b.1 - q).abs())).map(|(i, _)| i).unwrap_or(0);
+        let _ = amp;
+        if s.image != frames[i] {
+            s.image = frames[i].clone();
+        }
+        *tf = at(f.x - base.x, f.y - base.y, f.z);
+    }
 }
 
 /// Seconds since the app started (flicker, blinking), for the views.
 #[derive(Resource, Default)]
 pub struct Clock(pub f32);
-
-/// Flame pictures: six sizes (0.6 to 1.1) by four flickers, 12x16, base at (6, 12).
-#[derive(Resource)]
-pub struct Flames(pub Vec<[Handle<Image>; 4]>);
-
-const FLICKS: [f32; 4] = [0.88, 0.96, 1.04, 1.12];
-
-pub fn bake_flames(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
-    let sizes = (6..=11).map(|k| {
-        let s = k as f32 / 10.0;
-        FLICKS.map(|f| bake(&mut images, 12, 16, |c| crate::level::flame(c, 6.0, 12.0, s, f)))
-    });
-    commands.insert_resource(Flames(sizes.collect()));
-}
-
-/// A flame: its size (0.6..1.1) and where it flickers from (the JS's x phase).
-#[derive(Component)]
-pub struct Flame {
-    pub size: f32,
-    pub phase: f32,
-}
-
-/// A flame entity whose base sits at (x, y) (level or screen pixels).
-pub fn flame(flames: &Flames, x: f32, y: f32, size: f32, z: f32) -> impl Bundle {
-    let k = (((size * 10.0).round() as usize).clamp(6, 11)) - 6;
-    (sprite(flames.0[k][0].clone()), at(x - 6.0, y - 12.0, z), Flame { size, phase: x })
-}
-
-pub fn flicker_flames(clock: Res<Clock>, flames: Res<Flames>, mut q: Query<(&Flame, &mut Sprite)>) {
-    for (f, mut s) in &mut q {
-        let k = (((f.size * 10.0).round() as usize).clamp(6, 11)) - 6;
-        let fl = crate::level::flicker(f.phase, clock.0);
-        let i = FLICKS.iter().enumerate().min_by(|a, b| (a.1 - fl).abs().total_cmp(&(b.1 - fl).abs())).map(|(i, _)| i).unwrap_or(0);
-        if s.image != flames.0[k][i] {
-            s.image = flames.0[k][i].clone();
-        }
-    }
-}

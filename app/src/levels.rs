@@ -16,7 +16,7 @@ pub const LEVELS: [LevelInfo; 8] = [
     LevelInfo { id: "shamash", name: "The Shamash", blurb: "Light the eight candles.", ported: true },
     LevelInfo { id: "bars", name: "Al HaNissim", blurb: "Find the bars, ride the scroll.", ported: false },
     LevelInfo { id: "donut", name: "The Donut Descent", blurb: "Every flavour, all the way down.", ported: false },
-    LevelInfo { id: "fire", name: "Aish", blurb: "Hot pots and flames.", ported: false },
+    LevelInfo { id: "fire", name: "Aish", blurb: "Hot pots and flames.", ported: true },
 ];
 
 /// While the Bevy build is a preview, its ported levels are open from the start.

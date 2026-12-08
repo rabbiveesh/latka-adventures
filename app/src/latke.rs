@@ -10,6 +10,15 @@ use tilebody::{Body, Fall, Grid, TileMood, step_body};
 
 pub const T: f32 = 16.0;
 
+/// The latke's pictures (eyes open, blinking), as every level draws him.
+pub fn pics() -> (crate::canvas::Pic, crate::canvas::Pic) {
+    use crate::canvas::Pic;
+    let lp: &[(char, &str)] = &[('o', "#6e3f0f"), ('L', "#d9a441"), ('l', "#a86f22"), ('y', "#f2cf6e"), ('w', "#fff"), ('k', "#1a1020"), ('m', "#5a2a0a")];
+    let latke = Pic::from_rows(&["....oooooooo....", "..ooLLyyyLLLoo..", ".oLLyLLlLLLLLLo.", "oLLLLLLLLLlLLLLo", "oLlLwwLLLLwwLLLo", "oLLLwkLLLLwkLlLo", "oLLLLLLLLLLLLLLo", "oLlLLLLmmmmLLLLo", ".oLLLLLLmmLLLlo.", "..ooLLlLLLLLoo..", "....oooooooo...."], lp);
+    let blink = Pic::from_rows(&["....oooooooo....", "..ooLLyyyLLLoo..", ".oLLyLLlLLLLLLo.", "oLLLLLLLLLlLLLLo", "oLlLLLLLLLLLLLLo", "oLLLkkLLLLkkLlLo", "oLLLLLLLLLLLLLLo", "oLlLLLLmmmmLLLLo", ".oLLLLLLmmLLLlo.", "..ooLLlLLLLLoo..", "....oooooooo...."], lp);
+    (latke, blink)
+}
+
 /// The feel, the JS's numbers.
 #[derive(Clone, Copy, Debug)]
 pub struct Feel {
@@ -59,12 +68,14 @@ pub struct Latke {
     pub walk: f32,
     /// Extra run speed on top of [`Feel::run`] (a level's boost, 0 by default).
     pub extra: f32,
+    /// Letting go of jump doesn't cut the rise (a launch flies its full height).
+    pub no_cut: bool,
     body: Body,
 }
 
 impl Latke {
     pub fn new(x: f32, y: f32) -> Self {
-        Latke { x, y, vx: 0.0, vy: 0.0, w: 12.0, h: 11.0, ground: false, coyote: 0.0, buffer: 0.0, face: 1.0, jump_held: false, walk: 0.0, extra: 0.0, body: body(12.0, 11.0) }
+        Latke { x, y, vx: 0.0, vy: 0.0, w: 12.0, h: 11.0, ground: false, coyote: 0.0, buffer: 0.0, face: 1.0, jump_held: false, walk: 0.0, extra: 0.0, no_cut: false, body: body(12.0, 11.0) }
     }
 
     pub fn put(&mut self, x: f32, y: f32) {
@@ -105,7 +116,7 @@ impl Latke {
             self.coyote = 0.0;
             self.ground = false;
         }
-        if !pad.j && self.vy < -feel.cut {
+        if !pad.j && !self.no_cut && self.vy < -feel.cut {
             self.vy = -feel.cut;
         }
     }

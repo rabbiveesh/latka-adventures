@@ -6,6 +6,8 @@
 
 pub mod audio;
 pub mod canvas;
+pub mod fire;
+pub mod fire_view;
 pub mod font;
 pub mod gfx;
 pub mod latke;
@@ -92,7 +94,7 @@ pub fn plugin(app: &mut App) {
         .add_systems(Startup, (gfx::setup, gfx::bake_flames))
         .add_systems(PreUpdate, read_input)
         .add_systems(FixedUpdate, step_level)
-        .add_systems(Update, (menus, play_control, enter_screen, menu_view, shamash_view::sync, gfx::flicker_flames).chain());
+        .add_systems(Update, (menus, play_control, enter_screen, menu_view, shamash_view::sync, fire_view::sync, gfx::flicker_flames).chain());
 }
 
 fn all_open() -> bool {
@@ -144,6 +146,7 @@ fn read_input(keys: Res<ButtonInput<KeyCode>>, mouse: Res<ButtonInput<MouseButto
 pub fn make_level(id: &str) -> Option<Box<dyn Level>> {
     match id {
         "shamash" => Some(Box::new(shamash::ShamashLevel::new())),
+        "fire" => Some(Box::new(fire::FireLevel::new())),
         _ => None,
     }
 }
@@ -265,6 +268,7 @@ fn enter_screen(screen: Res<Screen>, mut menu: ResMut<Menu>, playing: Res<Playin
     }
     gfx::clear_scope(&mut commands, &scoped);
     cam.translation.x = W as f32 / 2.0;
+    cam.translation.y = -(canvas::H as f32) / 2.0;
     match *screen {
         Screen::Title => {
             for i in 0..9 {
@@ -286,6 +290,9 @@ fn enter_screen(screen: Res<Screen>, mut menu: ResMut<Menu>, playing: Res<Playin
         Screen::Play => {
             if let Some(l) = playing.level.as_ref().and_then(|l| l.as_any().downcast_ref::<shamash::ShamashLevel>()) {
                 shamash_view::spawn(l, &mut commands, &mut images, &mut gfx, &flames);
+            }
+            if let Some(l) = playing.level.as_ref().and_then(|l| l.as_any().downcast_ref::<fire::FireLevel>()) {
+                fire_view::spawn(l, &mut commands, &mut images, &mut gfx, &flames);
             }
         }
     }

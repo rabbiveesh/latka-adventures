@@ -6,7 +6,7 @@ use bevy::prelude::*;
 
 use crate::Playing;
 use crate::canvas::{Canvas, H, Pic, W, c, darkness_mask};
-use crate::gfx::{Clock, Flames, Gfx, HUD, Scoped, WORLD, WorldCam, at, bake, card, color, flame, rect, sprite, text_w};
+use crate::gfx::{Clock, Flame, Flames, Gfx, HUD, Scoped, WORLD, WorldCam, at, bake, card, color, flame, rect, sprite, text_w};
 use crate::latke::T;
 use crate::shamash::{CANDLE_COLS, COLS, ROWS, ShamashLevel, State as Phase};
 
@@ -244,7 +244,7 @@ pub fn sync(
     mut images: ResMut<Assets<Image>>,
     mut commands: Commands,
     mut cam: Single<&mut Transform, (With<WorldCam>, Without<Piece>)>,
-    mut q: Query<(&Piece, &mut Transform, &mut Sprite, &mut Visibility), Without<WorldCam>>,
+    mut q: Query<(&Piece, &mut Transform, &mut Sprite, &mut Visibility, Option<&mut Flame>), Without<WorldCam>>,
 ) {
     let Some(mut view) = view else { return };
     let Some(l) = playing.level.as_ref().and_then(|l| l.as_any().downcast_ref::<ShamashLevel>()) else { return };
@@ -261,7 +261,7 @@ pub fn sync(
     let bob = if l.s.found && !l.s.on_menorah { (l.s.bob * 9.0).sin() } else { 0.0 };
     let (sx, sy) = ((sx0 - 5.0).round(), (sy0 - 14.0 + bob).round());
     let playing_state = l.state != Phase::Title;
-    for (piece, mut tf, mut sp, mut vis) in &mut q {
+    for (piece, mut tf, mut sp, mut vis, fl) in &mut q {
         match *piece {
             Piece::Bg => *tf = at(cx - ((cx * 0.5) % 16.0), 0.0, -100.0),
             Piece::OilDot { x, y } => *tf = at(x, y + (t * 3.0 + x * 0.3).sin().round(), 0.5),
@@ -305,7 +305,10 @@ pub fn sync(
             }
             Piece::ShamFlame => {
                 show(&mut vis, l.s.lit);
-                *tf = at(sx + 5.0 - 6.0, sy - 12.0, 3.1);
+                if let Some(mut f) = fl {
+                    f.x = sx + 5.0;
+                    f.y = sy;
+                }
             }
             Piece::Zzz => {
                 show(&mut vis, !l.s.found);

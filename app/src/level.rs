@@ -85,3 +85,11 @@ pub fn flame(cv: &mut Canvas, x: f32, y: f32, s: f32, f: f32) {
     cv.ellipse(x, y - 3.0 * s * f, 2.2 * s, 4.0 * s * f, 0.0, c("#ffb53a"));
     cv.ellipse(x, y - 2.2 * s * f, 1.1 * s, 2.2 * s * f, 0.0, c("#fff3c0"));
 }
+
+/// Aish's flame (the fire level's `flame`): a red edge round the candle flame, at flicker `f`.
+pub fn fire_flame(cv: &mut Canvas, x: f32, y: f32, s: f32, f: f32) {
+    use crate::canvas::c;
+    cv.ellipse(x, y - 3.4 * s * f, 3.0 * s, 5.0 * s * f, 0.0, c("#e8501a"));
+    cv.ellipse(x, y - 3.0 * s * f, 2.2 * s, 4.0 * s * f, 0.0, c("#ffb53a"));
+    cv.ellipse(x, y - 2.2 * s * f, 1.1 * s, 2.2 * s * f, 0.0, c("#fff3c0"));
+}
