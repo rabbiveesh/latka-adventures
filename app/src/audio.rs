@@ -198,3 +198,18 @@ impl Heard {
         Heard { bar: (b / 4.0).floor() as i64, beat: b.rem_euclid(4.0), bpb: 4.0, bpm, finale: false, raw: Vec::new() }
     }
 }
+
+/// A fresh seed for a band: each time a level (or the title) starts its music, the band plays it
+/// its own way. Taken from how long the game has been up when the music starts (the player's own
+/// timing) and a count, through splitmix.
+pub fn seed() -> u32 {
+    use std::sync::OnceLock;
+    use std::sync::atomic::{AtomicU64, Ordering};
+    static UP: OnceLock<Instant> = OnceLock::new();
+    static N: AtomicU64 = AtomicU64::new(0);
+    let up = UP.get_or_init(Instant::now).elapsed().as_nanos() as u64;
+    let mut z = up ^ N.fetch_add(0x9e37_79b9_7f4a_7c15, Ordering::Relaxed);
+    z = (z ^ (z >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+    z = (z ^ (z >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
+    ((z ^ (z >> 31)) as u32).max(1)
+}

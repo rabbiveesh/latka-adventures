@@ -916,7 +916,8 @@ impl Level for FireLevel {
     }
 
     fn start_music(&mut self, music: &mut Music) {
-        music.start(|rate| latka::fire::Band::new(rate, 3, true).ok());
+        let seed = crate::audio::seed();
+        music.start(move |rate| latka::fire::Band::new(rate, seed, true).ok());
         if self.heat > 0 {
             let h = self.heat;
             music.send(move |b: &mut latka::fire::Band| b.set_heat(h));

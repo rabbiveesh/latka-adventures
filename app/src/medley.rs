@@ -46,8 +46,9 @@ pub fn song() -> Option<(String, u32)> {
 /// Start the medley, `cleared` levels in (its freedom).
 pub fn play(music: &mut Music, cleared: u32) {
     let Some((text, bars)) = song() else { return };
+    let seed = crate::audio::seed();
     music.start(move |rate| {
-        let mut band = latka::bars::Band::new(rate, 3, &text, (1..=bars).collect()).ok()?;
+        let mut band = latka::bars::Band::new(rate, seed, &text, (1..=bars).collect()).ok()?;
         band.set_heat(cleared);
         band.set_soli(true);
         Some(band)

@@ -1040,8 +1040,9 @@ impl Level for DonutLevel {
 
     fn start_music(&mut self, music: &mut Music) {
         let w = self.eaten();
+        let seed = crate::audio::seed();
         music.start(move |rate| {
-            let mut b = latka::donut::Band::new(rate, 5).ok()?;
+            let mut b = latka::donut::Band::new(rate, seed).ok()?;
             b.set_weight(w);
             Some(b)
         });

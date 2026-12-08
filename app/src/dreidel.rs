@@ -1142,9 +1142,10 @@ impl Level for DreidelLevel {
 
     fn start_music(&mut self, music: &mut Music) {
         let (heat, shout, active) = (self.heat, self.shout, self.band);
+        let seed = crate::audio::seed();
         music.start(move |rate| {
-            let mut a = latka::dreidel::Band::new(rate, 3, false, 0).ok()?;
-            let b = latka::dreidel::Band::new(rate, 5, false, 1).ok()?;
+            let mut a = latka::dreidel::Band::new(rate, seed, false, 0).ok()?;
+            let b = latka::dreidel::Band::new(rate, seed.wrapping_add(2), false, 1).ok()?;
             a.set_heat(heat);
             if shout {
                 a.shout();

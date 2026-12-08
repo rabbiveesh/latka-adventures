@@ -1161,8 +1161,9 @@ impl Level for BarsLevel {
     fn start_music(&mut self, music: &mut Music) {
         let (text, bars) = Self::loop_of(&self.playing());
         let heat = self.heat;
+        let seed = crate::audio::seed();
         music.start(move |rate| {
-            let mut b = latka::bars::Band::new(rate, 3, &text, bars).ok()?;
+            let mut b = latka::bars::Band::new(rate, seed, &text, bars).ok()?;
             b.set_heat(heat);
             Some(b)
         });

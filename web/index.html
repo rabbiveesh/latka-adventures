@@ -1,50 +1,79 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Latka Adventures</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
 <style>
-html, body { margin: 0; height: 100%; background: #0c0b1d; overflow: hidden; overscroll-behavior: none; touch-action: none; user-select: none; -webkit-user-select: none; }
-canvas { image-rendering: pixelated; display: block; }
-#title { position: fixed; inset: 0; width: 100vw; height: 100dvh; object-fit: contain; }
-/* a level: its canvas fills the window; on a phone held sideways, touch zones over it, held upright, a pad under it */
-#game { position: fixed; inset: 0; display: none; flex-direction: column; background: #000; }
-body.playing #game { display: flex; }
-body.playing #title { display: none; }
-#box { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
-#box canvas { flex: 1; min-height: 0; width: 100%; object-fit: contain; }
-#touch { position: absolute; inset: 0; display: none; }
-body.touch #touch { display: block; }
-#touch div { position: absolute; bottom: 0; height: 60%; }
-#touch div::after { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); font: 10px "Press Start 2P", monospace; color: rgba(255,255,255,.35); }
-#touch div.on { background: rgba(255,255,255,.06); }
-#pad { display: none; }
-@media (orientation: portrait) {
-  #pad { display: grid; gap: 12px; height: 34vh; padding: 14px 14px max(18px, env(safe-area-inset-bottom, 0px)); background: #0b0a16; }
-  #touch { display: none !important; }
-}
-#pad button { font: 13px/1 "Press Start 2P", monospace; color: #fff; background: rgba(255,255,255,.08); border: 2px solid rgba(255,255,255,.3); border-radius: 16px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-#pad button.on { background: rgba(255,255,255,.28); }
-#pad button { min-width: 0; padding: 0; overflow: hidden; }
-#pad button[data-k="l"], #pad button[data-k="r"] { font-size: 22px; }
-#back { position: absolute; top: max(8px, env(safe-area-inset-top, 0px)); right: max(8px, env(safe-area-inset-right, 0px)); z-index: 3; font: 14px/1 monospace; color: #fff; background: rgba(0,0,0,.45); border: 1px solid rgba(255,255,255,.4); border-radius: 6px; padding: 8px 11px; }
-#err { position: absolute; left: 8px; bottom: 8px; right: 8px; z-index: 4; color: #ff9b8a; font: 13px/1.4 monospace; white-space: pre-wrap; pointer-events: none; }
+  html, body { margin: 0; background: #0c0a18; color: #ecebf7; font: 14px/1.4 system-ui, sans-serif; }
+  .wrap { max-width: 800px; margin: 0 auto; padding: 12px; }
+  h1 { font-size: 18px; margin: 4px 0 2px; }
+  p.sub { margin: 0 0 10px; color: #b9b6d6; }
+  #box { position: relative; width: 100vw; height: 100vh; background: #000; border-radius: 6px; overflow: hidden; touch-action: none; }
+  #box canvas { width: 100% !important; height: 100% !important; display: block; outline: none; touch-action: none; image-rendering: pixelated; }
+  #start { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: #0c0a18; cursor: pointer; z-index: 2; }
+  #start button { font: 600 16px system-ui; padding: 12px 22px; border-radius: 8px; border: 0; background: #f2cf6e; color: #2a1d06; cursor: pointer; }
+  #msg { color: #b9b6d6; font-size: 13px; text-align: center; max-height: 90%; overflow: auto; user-select: text; padding: 0 16px; white-space: pre-wrap; }
+  .keys { margin-top: 10px; color: #b9b6d6; }
+  .keys b { color: #ecebf7; }
+  body.full #box { position: fixed; inset: 0; width: 100vw; height: 100vh; aspect-ratio: auto; border-radius: 0; z-index: 10; }
 </style>
-<style id="level-css"></style>
 </head>
 <body>
-<canvas id="title" width="384" height="224"></canvas>
-<div id="game">
-  <div id="box"></div>
-  <button id="back" type="button" aria-label="Back to the levels">☰</button>
-  <div id="err"></div>
+<div class="wrap" style="max-width:none;padding:0">
+  
+  <div id="box">
+        <div id="start"><button id="go">Tap to start</button><div id="msg">about 8 MB to load</div></div>
+  </div>
+  
 </div>
-<script src="levels.js"></script>
-<script src="medley.js"></script>
-<script src="band.js"></script>
-<script src="latka.js"></script>
+<script>
+  // The game (one Bevy wasm, app/) loads after the tap (the browser lets the music start then),
+  // and the canvas is made then. Errors show on screen, so they can be read on a phone.
+  (function () {
+    const Orig = window.AudioContext || window.webkitAudioContext;
+    if (!Orig) return;
+    const contexts = [];
+    window.AudioContext = window.webkitAudioContext = new Proxy(Orig, {
+      construct(target, args) { const c = new target(...args); contexts.push(c); return c; },
+    });
+    const resume = () => contexts.forEach((c) => { if (c.state !== "running") c.resume(); });
+    for (const ev of ["pointerdown", "keydown", "touchend"]) document.addEventListener(ev, resume, true);
+  })();
+  const box = document.getElementById("box");
+  const start = document.getElementById("start");
+  const msg = document.getElementById("msg");
+  const show = (t) => { msg.textContent = t; start.style.display = t ? "" : "none"; };
+  // Anything the game logs as an error (a Rust panic lands here) goes on screen, so it can be read on a phone.
+  const errs = [];
+  const shout = (t) => { errs.push(String(t).slice(0, 600)); show("The game stopped. What it said:\n\n" + errs.slice(-4).join("\n\n")); };
+  const origError = console.error.bind(console);
+  console.error = (...a) => { origError(...a); const t = a.map(String).join(" ").replace(/%c/g, ""); if (!t.includes("Using exceptions for control flow")) shout(t); };
+  window.addEventListener("error", (e) => { if (!String(e.message).includes("Using exceptions for control flow")) shout(e.message || e.error); });
+  window.addEventListener("unhandledrejection", (e) => { if (!String(e.reason).includes("Using exceptions for control flow")) shout(e.reason); });
+  let started = false;
+  start.addEventListener("click", async () => {
+    if (started) return; started = true;
+    document.getElementById("go").remove();
+    if (matchMedia("(pointer: coarse)").matches && innerWidth < 900) document.body.classList.add("full");
+    const canvas = document.createElement("canvas");
+    canvas.id = "game"; canvas.tabIndex = 0;
+    box.prepend(canvas);
+    canvas.addEventListener("pointerdown", () => canvas.focus());
+    const ready = () => { if (!errs.length) { show(""); canvas.focus(); } };
+    show("loading, about 8 MB...");
+    try {
+      const { default: init } = await import("./latka.js");
+      setTimeout(ready, 1500);
+      await init({ module_or_path: "./latka_bg.wasm" });
+      ready();
+    } catch (e) {
+      if (String(e).includes("Using exceptions for control flow")) { ready(); return; }
+      console.error(e);
+      show("The game didn't start: " + String(e && e.message || e));
+    }
+  });
+  window.addEventListener("keydown", (e) => { if (document.activeElement && document.activeElement.id === "game" && ["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key)) e.preventDefault(); }, { passive: false });
+</script>
 </body>
 </html>

@@ -454,7 +454,8 @@ impl Level for ShamashLevel {
     }
 
     fn start_music(&mut self, music: &mut Music) {
-        music.start(|rate| latka::shamash::Band::new(rate, 7).ok());
+        let seed = crate::audio::seed();
+        music.start(move |rate| latka::shamash::Band::new(rate, seed).ok());
         self.step = 0;
     }
 

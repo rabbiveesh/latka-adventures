@@ -1,13 +1,12 @@
 #!/usr/bin/env bash
-# Build the game into dist/: one page (web/), every level's band in one wasm (crates/latka ->
-# band.js + band_bg.wasm), the levels (levels/<id>.js).
+# Build the game into dist/: one page (web/index.html) running the Bevy app (app/, package
+# latka_game: every level, the title and the level select, every band from crates/latka) as one wasm.
 # Needs the pinned toolchain (rust-toolchain.toml) and wasm-bindgen-cli 0.2.129.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-cargo build --release --target wasm32-unknown-unknown
+cargo build -p latka_game --target wasm32-unknown-unknown --profile wasm-release --no-default-features
 rm -rf dist
-cp -r web dist
-wasm-bindgen --target no-modules --no-typescript --out-dir dist --out-name band target/wasm32-unknown-unknown/release/latka.wasm
-mkdir dist/levels
-cp levels/*.js dist/levels/
+mkdir dist
+cp web/index.html dist/
+wasm-bindgen --target web --remove-name-section --no-typescript --out-dir dist --out-name latka "${CARGO_TARGET_DIR:-target}/wasm32-unknown-unknown/wasm-release/latka.wasm"
 echo latka.veesh.me > dist/CNAME

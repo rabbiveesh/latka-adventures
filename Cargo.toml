@@ -1,9 +1,9 @@
 # Latka Adventures: each level's band is a small wasm crate on the bandstand music engine
-# (rabbiveesh/nat-han-adventures, crates/bandstand). The levels themselves are plain JS pages.
+# (rabbiveesh/nat-han-adventures, crates/bandstand); the game is the Bevy app in app/.
 [workspace]
 resolver = "3"
 members = ["crates/*", "app"]
-# `cargo build` builds the bands only (the JS game's wasm); the Bevy app is `-p latka_game`.
+# `cargo build` builds the bands only; the Bevy app is `-p latka_game` (scripts/build.sh for the web).
 default-members = ["crates/*"]
 
 [workspace.dependencies]

@@ -11,16 +11,15 @@ Play it at **https://latka.veesh.me**.
     scripts/build.sh          # needs the pinned toolchain and wasm-bindgen-cli 0.2.129
     python3 -m http.server -d dist 8000
 
-The game is one page running one wasm:
+The game is one page running one wasm, a [Bevy](https://bevyengine.org) app on Nat Han's
+physics (`tilebody`) and adaptive engine (`adapt_engine`):
 
-- `web/`: the page. `index.html`, and `latka.js`: the title, the level select, progress (saved in
-  the browser), the title music, and mounting a level when you pick one (`#<level id>` in the
-  address). `levels.js` lists the levels in order; `medley.js` is the title's medley
-  (`scripts/medley.py` writes it).
-- `levels/<id>.js`: each level, a plain JS canvas game that registers itself with
-  `LATKA.level(id, view, mount)`: its touch zones and pad, and a function the page calls with a
-  `host` (its band class, the audio, events and frames that stop when you leave, `done()`).
-- `crates/latka/`: every level's band in one wasm crate on bandstand, a module per level
-  (exported as `BarsBand`, `CheeseBand`, ...), the songs in `music/`.
+- `app/` (package `latka_game`): the title, the level select, progress (saved in the browser's
+  localStorage, `latka-progress-1`), and the eight levels. Each level is a simulation
+  (`app/src/<id>.rs`, fixed 1/120 s steps, with its bot as a test) and its look as Bevy sprites
+  (`app/src/<id>_view.rs`). `cargo run -p latka_game` plays it natively; `cargo test -p latka_game`
+  runs every level's bot. `?all=1` opens every level; `?try=<word>` starts a level somewhere to look at.
+- `crates/latka/`: every level's band on bandstand, a module per level, the songs in `music/`.
+- `web/index.html`: the page (tap to start, then the wasm loads). `web/medley.js` is the title's
+  medley (`scripts/medley.py` writes it; the app reads it).
 - `scripts/build.sh` puts it together into `dist/`. Pushing to `main` deploys to GitHub Pages.
-- Bots: open `/?test&all=1#<id>` and drive `window.TEST` (the level mounts without running its frames).

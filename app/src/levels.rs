@@ -20,7 +20,7 @@ pub const LEVELS: [LevelInfo; 8] = [
 ];
 
 /// While the Bevy build is a preview, its ported levels are open from the start.
-pub const PREVIEW: bool = true;
+pub const PREVIEW: bool = false;
 
 /// Where the level select's cursor starts.
 pub fn first_pick() -> usize {

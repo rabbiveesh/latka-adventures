@@ -1016,8 +1016,9 @@ impl Level for CheeseLevel {
     fn start_music(&mut self, music: &mut Music) {
         let heat = self.heat;
         let shout = self.shout;
+        let seed = crate::audio::seed();
         music.start(move |rate| {
-            let mut b = latka::cheese::Band::new(rate, 3, false).ok()?;
+            let mut b = latka::cheese::Band::new(rate, seed, false).ok()?;
             b.set_heat(heat);
             if shout {
                 b.shout();

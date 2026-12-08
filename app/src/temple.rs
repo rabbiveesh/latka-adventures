@@ -863,8 +863,9 @@ impl Level for TempleLevel {
 
     fn start_music(&mut self, music: &mut Music) {
         let (heat, shout) = (self.heat, self.shout);
+        let seed = crate::audio::seed();
         music.start(move |rate| {
-            let mut b = latka::temple::Band::new(rate, 3, false, 0).ok()?;
+            let mut b = latka::temple::Band::new(rate, seed, false, 0).ok()?;
             b.set_heat(heat);
             if shout {
                 b.shout();
