@@ -14,6 +14,8 @@ pub mod fire;
 pub mod donut;
 pub mod dreidel;
 pub mod dreidel_view;
+pub mod elephant;
+pub mod elephant_view;
 pub mod donut_view;
 pub mod fire_view;
 pub mod font;
@@ -106,7 +108,7 @@ pub fn plugin(app: &mut App) {
         .add_systems(Startup, (gfx::setup, gfx::bake_flames))
         .add_systems(PreUpdate, read_input)
         .add_systems(FixedUpdate, step_level)
-        .add_systems(Update, (menus, play_control, enter_screen, menu_view, shamash_view::sync, fire_view::sync, donut_view::sync, bars_view::sync, cheese_view::sync, dreidel_view::sync, temple_view::sync, gfx::flicker_flames).chain());
+        .add_systems(Update, (menus, play_control, enter_screen, menu_view, shamash_view::sync, fire_view::sync, donut_view::sync, bars_view::sync, cheese_view::sync, dreidel_view::sync, temple_view::sync, elephant_view::sync, gfx::flicker_flames).chain());
 }
 
 fn all_open() -> bool {
@@ -189,6 +191,7 @@ fn make_level_plain(id: &str) -> Option<Box<dyn Level>> {
         "cheese" => Some(Box::new(cheese::CheeseLevel::new())),
         "dreidel" => Some(Box::new(dreidel::DreidelLevel::new())),
         "temple" => Some(Box::new(temple::TempleLevel::new())),
+        "elephant" => Some(Box::new(elephant::ElephantLevel::new())),
         _ => None,
     }
 }
@@ -352,6 +355,9 @@ fn enter_screen(screen: Res<Screen>, mut menu: ResMut<Menu>, playing: Res<Playin
             }
             if let Some(l) = playing.level.as_ref().and_then(|l| l.as_any().downcast_ref::<temple::TempleLevel>()) {
                 temple_view::spawn(l, &mut commands, &mut images, &mut gfx, &flames);
+            }
+            if let Some(l) = playing.level.as_ref().and_then(|l| l.as_any().downcast_ref::<elephant::ElephantLevel>()) {
+                elephant_view::spawn(l, &mut commands, &mut images, &mut gfx);
             }
         }
     }

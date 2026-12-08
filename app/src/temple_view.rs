@@ -62,7 +62,7 @@ pub struct View {
 }
 
 /// A filled polygon (even-odd, by rows).
-fn poly(cv: &mut Canvas, pts: &[(f32, f32)], col: Rgba) {
+pub(crate) fn poly(cv: &mut Canvas, pts: &[(f32, f32)], col: Rgba) {
     let (y0, y1) = pts.iter().fold((f32::MAX, f32::MIN), |a, p| (a.0.min(p.1), a.1.max(p.1)));
     let mut y = y0.floor();
     while y < y1 {
@@ -85,7 +85,7 @@ fn poly(cv: &mut Canvas, pts: &[(f32, f32)], col: Rgba) {
 }
 
 /// A one-pixel line.
-fn line(cv: &mut Canvas, a: (f32, f32), b: (f32, f32), col: Rgba) {
+pub(crate) fn line(cv: &mut Canvas, a: (f32, f32), b: (f32, f32), col: Rgba) {
     let n = ((b.0 - a.0).abs().max((b.1 - a.1).abs()).ceil() as i32).max(1);
     for i in 0..=n {
         let k = i as f32 / n as f32;
