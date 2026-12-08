@@ -211,9 +211,10 @@ const IDOL = { x: IDOL0, y: 11 * T, v: 0, state: 'lying', t: 0, rot: 0 };
 const hammer = { t: 0 };
 let check = { x: P.x, y: P.y }, cam = 0, flash = 0, parts = [], winT = 0, heat = 0;
 // KAN-KA-NIM: the crowd's answer on the chorus's long notes (Kankanim's 32 bars, the band's stabs on
-// beats 3, 3-and-a-bit, 4 of these bars). The whole Temple pops with it: a zoom punch, the jugs and
+// these bars: kan on 2 for two triplet 8ths, ka on the third, NIM on 3, as the band plays them,
+// crates/latka/src/temple.rs RHYTHMS[0]). The whole Temple pops with it: a zoom punch, the jugs and
 // oil drops jump, the lamps flare, a gold flash and the syllables in big letters.
-const KAN_BARS = [18, 20, 24, 26, 28, 32], KAN_BEATS = [2, 2.75, 3], KAN_WORDS = ['KAN', 'KA', 'NIM!'];
+const KAN_BARS = [18, 20, 24, 26, 28, 32], KAN_BEATS = [1, 1 + 2 / 3, 2], KAN_WORDS = ['KAN', 'KA', 'NIM!'];
 const kan = { k: 0, n: -1, t: 9, last: -1, x: 0 };
 function followKan(h, dt) {
   kan.k = Math.max(0, kan.k - dt * 5); kan.t += dt;

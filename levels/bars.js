@@ -227,7 +227,7 @@ const bridges = [];
 const bridge = (x, base, dir = 1) => bridges.push({ x: x * T, base, dir, cells: Array(8).fill(null), fresh: Array(8).fill(-9) });
 const rowOf = (br, p) => br.base - Math.round((p - LO) * 3 / (HI - LO));
 // the quarters: [first col, last col, name]; the camera stays inside the one you're in
-const QUARTERS = [[0, 41, 'THE ROOFTOPS'], [50, 97, 'THE SHUK'], [106, 153, 'THE WALL'], [162, 203, 'THE TOWER'], [212, 231, 'THE GATE']];
+const QUARTERS = [[0, 41, 'THE ROOFTOPS'], [50, 97, 'THE SHUK'], [106, 153, 'THE KOSEL'], [162, 203, 'THE TOWER'], [212, 231, 'SHAAR YAFO']];
 // stations: `q` the quarter it's in, `dir` +1 on to the next quarter, -1 back to the last
 const STATIONS = [];
 const station = (x, q, dir) => { STATIONS.push({ x: x * T, q, dir }); box(x - 1, x + 1, 10, 10, 'S'); };
@@ -341,7 +341,7 @@ function updateRide(dt) {
   const f = Q.vy >= 0 ? rideFloor(Q.u, y0 - (Q.ground ? 7 : 0), y1) : null;
   if (f !== null) { Q.y = f; Q.vy = 0; Q.ground = true; } else { Q.y = y1; Q.ground = false; }
   P.walk += (fwd || back) && Q.ground ? dt * 10 : 0;
-  if (Q.ground && Q.u > ru(R.len) + 4) { R.done = 0.6; bandHit(); say(R.st.dir > 0 ? (R.st.q === 3 ? 'The gate!' : 'We made it!') : 'Home again!', 1.4); }
+  if (Q.ground && Q.u > ru(R.len) + 4) { R.done = 0.6; bandHit(); say(R.st.dir > 0 ? (R.st.q === 3 ? 'Shaar Yafo!' : 'We made it!') : 'Home again!', 1.4); }
   if (Q.y > H + 16) { R.fell = 0.8; game.deaths++; game.why = 'ride ' + R.st.q + ' road ' + R.road.length + '/4';
     say(R.road.length < 4 ? 'The road ran out! Find more bars.' : 'Oops! Again!', 2.2); flash = 0.3; }
 }
@@ -474,7 +474,7 @@ function collect(c) {
     // all sixteen: the tune the right way round, and the gate
     order = [...Array(NBARS).keys()].map(i => i + 1); game.open = true; bandHit();
     newLoop(); if (band) band.shout(); game.shout = true;
-    say('All sixteen! The RIGHT order! To the gate!', 3);
+    say('All sixteen! The RIGHT order! To Shaar Yafo!', 3);
     for (let y = 3; y <= 6; y++) for (let i = 0; i < 6; i++) parts.push({ x: P.x, y: y * T + 8, vx: (Math.random() - .5) * 80, vy: -Math.random() * 80, t: .7, c: '#ffd84a' });
     return;
   }
@@ -644,7 +644,7 @@ function draw() {
     g.fillStyle = '#f2cf6e'; const s = '•' + game.drops + (game.deaths ? ' ✕' + game.deaths : ''); g.fillText(s, W - 6 - g.measureText(s).width, 16);
   }
   if (game.state === 'title') cardBox(['AL HANISSIM', '(ride the scroll)', '', 'The tune is in pieces.', 'You hear only the bars you find,', 'in the order you find them,', 'and they are the road out.', '← → run   ↑ jump', 'Space: Kinny holds the bar', '', 'tap or press a key']);
-  if (game.state === 'won' && winT > 1.2) cardBox(['AL HANISSIM!', '', 'All sixteen bars, in order at last,', 'and you climbed them to the gate.', 'oil drops ' + game.drops + '   falls ' + game.deaths, game.gold ? 'and the GOLDEN NOTE!' : 'a golden note hides under a tile...', 'time ' + Math.floor(game.timer / 60) + ':' + String(Math.floor(game.timer % 60)).padStart(2, '0'), winT > 3 ? 'tap to play again' : '']);
+  if (game.state === 'won' && winT > 1.2) cardBox(['AL HANISSIM!', '', 'All sixteen bars, in order at last,', 'and you climbed them to Shaar Yafo.', 'oil drops ' + game.drops + '   falls ' + game.deaths, game.gold ? 'and the GOLDEN NOTE!' : 'a golden note hides under a tile...', 'time ' + Math.floor(game.timer / 60) + ':' + String(Math.floor(game.timer % 60)).padStart(2, '0'), winT > 3 ? 'tap to play again' : '']);
 }
 // ---------- drawing the ride ----------
 // You ride left to right (or right to left going back): ride space `u` is screen x, mirrored back.
