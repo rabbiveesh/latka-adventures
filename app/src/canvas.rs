@@ -1,6 +1,6 @@
-//! The level's picture: a 384x224 RGBA pixel canvas the level draws into each frame, as the JS
-//! levels drew into a 2D canvas (fill_rect, ellipse, sprite blits, 8 px text), shown by Bevy as
-//! one nearest-filtered image. Colours are CSS-style `#rrggbb` / `#rrggbbaa` strings or `[r,g,b,a]`.
+//! Pixel pictures baked once into Bevy images (tiles, props, the menorah, text in the 8 px font):
+//! a small RGBA canvas with the JS 2D canvas's calls (fill_rect, ellipse, sprite blits, text), and
+//! the darkness layer's mask. Colours are CSS-style `#rrggbb` / `#rrggbbaa` strings or `[r,g,b,a]`.
 
 use crate::font::GLYPHS;
 
@@ -65,6 +65,8 @@ impl Pic {
 }
 
 pub struct Canvas {
+    pub w: i32,
+    pub h: i32,
     pub px: Vec<u8>,
     /// Translation for the drawing calls (the camera), in pixels.
     pub ox: f32,
@@ -73,35 +75,41 @@ pub struct Canvas {
 
 impl Default for Canvas {
     fn default() -> Self {
-        Canvas { px: vec![0; (W * H * 4) as usize], ox: 0.0, oy: 0.0 }
+        Canvas::new(W, H)
     }
 }
 
 impl Canvas {
+    /// A clear (transparent) canvas `w` x `h`.
+    pub fn new(w: i32, h: i32) -> Self {
+        Canvas { w, h, px: vec![0; (w * h * 4) as usize], ox: 0.0, oy: 0.0 }
+    }
+
     #[inline]
     pub fn blend(&mut self, x: i32, y: i32, col: Rgba) {
-        if x < 0 || y < 0 || x >= W || y >= H || col.0[3] == 0 {
+        if x < 0 || y < 0 || x >= self.w || y >= self.h || col.0[3] == 0 {
             return;
         }
-        let i = ((y * W + x) * 4) as usize;
-        let a = col.0[3] as u32;
-        if a == 255 {
-            self.px[i..i + 3].copy_from_slice(&col.0[..3]);
-        } else {
-            for k in 0..3 {
-                let d = self.px[i + k] as u32;
-                self.px[i + k] = ((col.0[k] as u32 * a + d * (255 - a)) / 255) as u8;
-            }
+        let i = ((y * self.w + x) * 4) as usize;
+        let a = col.0[3] as f32 / 255.0;
+        let da = self.px[i + 3] as f32 / 255.0;
+        let oa = a + da * (1.0 - a);
+        if oa <= 0.0 {
+            return;
         }
-        self.px[i + 3] = 255;
+        for k in 0..3 {
+            let d = self.px[i + k] as f32;
+            self.px[i + k] = ((col.0[k] as f32 * a + d * da * (1.0 - a)) / oa).round() as u8;
+        }
+        self.px[i + 3] = (oa * 255.0).round() as u8;
     }
 
     /// `fillRect` (in camera space, like the JS after its translate), rounded as canvas does.
     pub fn fill_rect(&mut self, x: f32, y: f32, w: f32, h: f32, col: Rgba) {
         let (x0, y0) = ((x - self.ox).round() as i32, (y - self.oy).round() as i32);
         let (x1, y1) = ((x + w - self.ox).round() as i32, (y + h - self.oy).round() as i32);
-        let (x0, x1) = (x0.min(x1).max(0), x0.max(x1).min(W));
-        let (y0, y1) = (y0.min(y1).max(0), y0.max(y1).min(H));
+        let (x0, x1) = (x0.min(x1).max(0), x0.max(x1).min(self.w));
+        let (y0, y1) = (y0.min(y1).max(0), y0.max(y1).min(self.h));
         for yy in y0..y1 {
             for xx in x0..x1 {
                 self.blend(xx, yy, col);
@@ -111,7 +119,7 @@ impl Canvas {
 
     /// Fill the whole canvas, ignoring the camera.
     pub fn clear(&mut self, col: Rgba) {
-        for i in 0..(W * H) as usize {
+        for i in 0..(self.w * self.h) as usize {
             self.px[i * 4..i * 4 + 4].copy_from_slice(&[col.0[0], col.0[1], col.0[2], 255]);
         }
     }
@@ -185,33 +193,28 @@ impl Canvas {
         self.fill_rect(x, y, 1.0, h, col);
         self.fill_rect(x + w - 1.0, y, 1.0, h, col);
     }
+}
 
-    /// Darken everything by `a`, except soft round holes of light (x, y, radius, strength 0..1),
-    /// as the JS cut radial gradients out of its dark layer (each light takes away its share).
-    pub fn darkness(&mut self, a: f32, lights: &[(f32, f32, f32, f32)]) {
-        if a <= 0.0 {
-            return;
-        }
-        let mut keep = vec![1.0f32; (W * H) as usize];
-        for &(lx, ly, r, s) in lights {
-            let (cx, cy) = (lx - self.ox, ly - self.oy);
-            let r = r.max(1.0);
-            for yy in ((cy - r).floor() as i32).max(0)..((cy + r).ceil() as i32).min(H) {
-                for xx in ((cx - r).floor() as i32).max(0)..((cx + r).ceil() as i32).min(W) {
-                    let (dx, dy) = (xx as f32 + 0.5 - cx, yy as f32 + 0.5 - cy);
-                    let d = (dx * dx + dy * dy).sqrt() / r;
-                    if d < 1.0 {
-                        let k = if d < 0.15 { 1.0 } else if d < 0.6 { 1.0 - 0.25 * (d - 0.15) / 0.45 } else { 0.75 * (1.0 - (d - 0.6) / 0.4) };
-                        keep[(yy * W + xx) as usize] *= 1.0 - k * s;
-                    }
+/// The dark layer as an RGBA picture `w` x `h` (colour 4,3,14 at alpha `a`), with soft round holes
+/// of light (x, y, radius, strength 0..1, in the picture's pixels), as the JS cut radial gradients
+/// out of its dark layer (each light takes away its share).
+pub fn darkness_mask(out: &mut Vec<u8>, w: i32, h: i32, a: f32, lights: &[(f32, f32, f32, f32)]) {
+    let mut keep = vec![1.0f32; (w * h) as usize];
+    for &(cx, cy, r, s) in lights {
+        let r = r.max(1.0);
+        for yy in ((cy - r).floor() as i32).max(0)..((cy + r).ceil() as i32).min(h) {
+            for xx in ((cx - r).floor() as i32).max(0)..((cx + r).ceil() as i32).min(w) {
+                let (dx, dy) = (xx as f32 + 0.5 - cx, yy as f32 + 0.5 - cy);
+                let d = (dx * dx + dy * dy).sqrt() / r;
+                if d < 1.0 {
+                    let k = if d < 0.15 { 1.0 } else if d < 0.6 { 1.0 - 0.25 * (d - 0.15) / 0.45 } else { 0.75 * (1.0 - (d - 0.6) / 0.4) };
+                    keep[(yy * w + xx) as usize] *= 1.0 - k * s;
                 }
             }
         }
-        for (i, k) in keep.iter().enumerate() {
-            let alpha = a * k;
-            if alpha > 0.002 {
-                self.blend(i as i32 % W, i as i32 / W, Rgba([4, 3, 14, (alpha * 255.0) as u8]));
-            }
-        }
+    }
+    out.resize((w * h * 4) as usize, 0);
+    for (i, k) in keep.iter().enumerate() {
+        out[i * 4..i * 4 + 4].copy_from_slice(&[4, 3, 14, ((a * k).clamp(0.0, 1.0) * 255.0) as u8]);
     }
 }

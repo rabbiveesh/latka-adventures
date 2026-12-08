@@ -91,6 +91,7 @@ dependencies = [
 [[package]]
 name = "adapt_engine"
 version = "0.1.0"
+source = "git+https://github.com/rabbiveesh/nat-han-adventures?rev=9663633#96636336649d796020e267f4337042b9e1b2a07a"
 dependencies = [
  "rand 0.9.5",
 ]
@@ -4845,6 +4846,7 @@ dependencies = [
 [[package]]
 name = "tilebody"
 version = "0.1.0"
+source = "git+https://github.com/rabbiveesh/nat-han-adventures?rev=9663633#96636336649d796020e267f4337042b9e1b2a07a"
 dependencies = [
  "bevy",
 ]

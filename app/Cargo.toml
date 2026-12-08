@@ -11,9 +11,9 @@ path = "src/main.rs"
 
 [dependencies]
 latka = { path = "../crates/latka" }
-# Nat Han's crates (path deps while they're on a branch; a git dep once merged).
-tilebody = { path = "../../nat-han-adventures/crates/tilebody" }
-adapt_engine = { path = "../../nat-han-adventures/crates/adapt_engine" }
+# Nat Han's crates, pinned to PR 56's commit until it merges.
+tilebody = { git = "https://github.com/rabbiveesh/nat-han-adventures", rev = "9663633" }
+adapt_engine = { git = "https://github.com/rabbiveesh/nat-han-adventures", rev = "9663633" }
 bevy = { version = "0.19.1", default-features = false, features = ["2d", "ui", "default_font"] }
 kira = { version = "0.12", default-features = false, features = ["cpal"] }
 rtrb = "0.4"

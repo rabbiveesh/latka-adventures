@@ -2,15 +2,15 @@
 //! the eight candles (drafts blow him out, lamps and lit candles light him again), the band adds
 //! a player per candle, and at the menorah the tune turns to five: the lurch carries your jump.
 
-use crate::audio::{Heard, Music, Tune};
-use crate::canvas::{Canvas, H, Pic, Rgba, W, c};
+use crate::audio::{Music, Tune};
+use crate::canvas::{Pic, W, c};
 use crate::latke::{Feel, Latke, T};
-use crate::level::{Ctx, Level, LevelEvent, Part, Rng, bubble, card, flame, update_parts};
+use crate::level::{Ctx, Level, LevelEvent, Part, Rng, update_parts};
 use tilebody::{Grid, Tile};
 
-const COLS: usize = 264;
-const ROWS: usize = 14;
-const CANDLE_COLS: [&str; 8] = ["#e85d5d", "#f29b38", "#f2d94e", "#6ccf6c", "#5ab0f0", "#8a7cf0", "#d77ce0", "#f07ca8"];
+pub(crate) const COLS: usize = 264;
+pub(crate) const ROWS: usize = 14;
+pub(crate) const CANDLE_COLS: [&str; 8] = ["#e85d5d", "#f29b38", "#f2d94e", "#6ccf6c", "#5ab0f0", "#8a7cf0", "#d77ce0", "#f07ca8"];
 const COUNT: [&str; 8] = ["Echad!", "Shtayim!", "Shalosh!", "Arba!", "Chamesh!", "Shesh!", "Sheva!", "Shmoneh!"];
 const STEP_NAMES: [&str; 10] = ["", "the bass", "the drums", "the piano", "the guitar", "the low horns", "the saxes", "the trumpets", "the lead", "the lead lets go"];
 
@@ -26,7 +26,7 @@ impl Tune for latka::shamash::Band {
     }
 }
 
-struct Map(Vec<Vec<u8>>);
+pub(crate) struct Map(pub(crate) Vec<Vec<u8>>);
 
 impl Grid for Map {
     fn width(&self) -> usize {
@@ -59,105 +59,107 @@ impl Map {
 }
 
 #[derive(Clone)]
-struct Drop {
-    x: f32,
-    y: f32,
-    got: bool,
+pub(crate) struct Drop {
+    pub(crate) x: f32,
+    pub(crate) y: f32,
+    pub(crate) got: bool,
 }
 #[derive(Clone)]
-struct Candle {
-    x: f32,
-    y: f32,
-    lit: bool,
-    n: usize,
+pub(crate) struct Candle {
+    pub(crate) x: f32,
+    pub(crate) y: f32,
+    pub(crate) lit: bool,
+    pub(crate) n: usize,
 }
 #[derive(Clone)]
-struct Lamp {
-    x: f32,
-    y: f32,
+pub(crate) struct Lamp {
+    pub(crate) x: f32,
+    pub(crate) y: f32,
 }
 #[derive(Clone)]
-struct Vent {
-    x0: f32,
-    x1: f32,
-    top: f32,
-    phase: i64,
-    on: bool,
+pub(crate) struct Vent {
+    pub(crate) x0: f32,
+    pub(crate) x1: f32,
+    pub(crate) top: f32,
+    pub(crate) phase: i64,
+    pub(crate) on: bool,
 }
 #[derive(Clone)]
-struct Dreidel {
-    x: f32,
-    y: f32,
-    l: f32,
-    r: f32,
-    vx: f32,
-    alive: bool,
-    sp: f32,
+pub(crate) struct Dreidel {
+    pub(crate) x: f32,
+    pub(crate) y: f32,
+    pub(crate) l: f32,
+    pub(crate) r: f32,
+    pub(crate) vx: f32,
+    pub(crate) alive: bool,
+    pub(crate) sp: f32,
 }
 
-struct Shamash {
-    x: f32,
-    y: f32,
-    found: bool,
-    lit: bool,
-    trail: Vec<(f32, f32)>,
-    say: String,
-    say_t: f32,
-    bob: f32,
-    on_menorah: bool,
+pub(crate) struct Shamash {
+    pub(crate) x: f32,
+    pub(crate) y: f32,
+    pub(crate) found: bool,
+    pub(crate) lit: bool,
+    pub(crate) trail: Vec<(f32, f32)>,
+    pub(crate) say: String,
+    pub(crate) say_t: f32,
+    pub(crate) bob: f32,
+    pub(crate) on_menorah: bool,
 }
 
 #[derive(PartialEq, Clone, Copy)]
-enum State {
+pub(crate) enum State {
     Title,
     Play,
     Won,
 }
 
-struct Sprites {
-    latke: Pic,
-    blink: Pic,
-    shamash: Pic,
-    sleep: Pic,
-    candles: Vec<Pic>,
-    lamp: Pic,
-    dreidel: [Pic; 2],
+pub(crate) struct Sprites {
+    pub(crate) latke: Pic,
+    pub(crate) blink: Pic,
+    pub(crate) shamash: Pic,
+    pub(crate) sleep: Pic,
+    pub(crate) candles: Vec<Pic>,
+    pub(crate) lamp: Pic,
+    pub(crate) dreidel: [Pic; 2],
 }
 
 pub struct ShamashLevel {
-    map: Map,
-    drops: Vec<Drop>,
-    candles: Vec<Candle>,
-    lamps: Vec<Lamp>,
-    vents: Vec<Vent>,
-    dreidels: Vec<Dreidel>,
-    menorah: (f32, f32),
-    door: (f32, f32),
-    state: State,
-    t: f32,
-    deaths: u32,
-    drops_got: u32,
-    timer: f32,
-    p: Latke,
-    boost: f32,
-    s: Shamash,
-    check: (f32, f32),
-    cam: f32,
-    lurch: f32,
-    last_group: i32,
-    flash: f32,
-    dark: f32,
-    parts: Vec<Part>,
-    menorah_lit: bool,
-    finale_t: f32,
-    win_t: f32,
-    step: u32,
-    joined: &'static str,
-    joined_t: f32,
-    rng: Rng,
-    feel: Feel,
-    art: Sprites,
-    finale_sent: bool,
+    pub(crate) map: Map,
+    pub(crate) drops: Vec<Drop>,
+    pub(crate) candles: Vec<Candle>,
+    pub(crate) lamps: Vec<Lamp>,
+    pub(crate) vents: Vec<Vent>,
+    pub(crate) dreidels: Vec<Dreidel>,
+    pub(crate) menorah: (f32, f32),
+    pub(crate) door: (f32, f32),
+    pub(crate) state: State,
+    pub(crate) t: f32,
+    pub(crate) deaths: u32,
+    pub(crate) drops_got: u32,
+    pub(crate) timer: f32,
+    pub(crate) p: Latke,
+    pub(crate) boost: f32,
+    pub(crate) s: Shamash,
+    pub(crate) check: (f32, f32),
+    pub(crate) cam: f32,
+    pub(crate) lurch: f32,
+    pub(crate) last_group: i32,
+    pub(crate) flash: f32,
+    pub(crate) dark: f32,
+    pub(crate) parts: Vec<Part>,
+    pub(crate) menorah_lit: bool,
+    pub(crate) finale_t: f32,
+    pub(crate) win_t: f32,
+    pub(crate) step: u32,
+    pub(crate) joined: &'static str,
+    pub(crate) joined_t: f32,
+    pub(crate) rng: Rng,
+    pub(crate) feel: Feel,
+    pub(crate) art: Sprites,
+    pub(crate) finale_sent: bool,
+    /// Latke x, y, shamash x, y and the camera before the last step (the view draws between).
+    pub(crate) prev: [f32; 5],
 }
 
 fn sprites() -> Sprites {
@@ -340,6 +342,7 @@ impl ShamashLevel {
             feel: Feel::default(),
             art: sprites(),
             finale_sent: false,
+            prev: [start.0, start.1, home.0, home.1, 0.0],
         }
     }
 
@@ -348,7 +351,7 @@ impl ShamashLevel {
         self.s.say_t = secs;
     }
 
-    fn lit(&self) -> usize {
+    pub(crate) fn lit(&self) -> usize {
         self.candles.iter().filter(|c| c.lit).count()
     }
 
@@ -471,6 +474,7 @@ impl Level for ShamashLevel {
     }
 
     fn update(&mut self, cx: &mut Ctx, dt: f32) {
+        self.prev = [self.p.x, self.p.y, self.s.x, self.s.y, self.cam];
         self.t += dt;
         let h = cx.heard.clone();
         match self.state {
@@ -616,223 +620,10 @@ impl Level for ShamashLevel {
         self.joined_t -= dt;
     }
 
-    fn draw(&self, g: &mut Canvas, _h: &Heard) {
-        let t = self.t;
-        let cx = self.cam.round();
-        g.ox = 0.0;
-        g.oy = 0.0;
-        g.clear(c("#1c1830"));
-        // back wall: faint bricks
-        let mut y = 0.0;
-        while y < H as f32 {
-            let mut x = -((cx * 0.5) % 16.0) - ((y / 8.0) % 2.0) * 8.0;
-            while x < W as f32 {
-                g.fill_rect(x, y, 15.0, 7.0, c("#231e3b"));
-                x += 16.0;
-            }
-            y += 8.0;
-        }
-        g.ox = cx;
-        let x0 = (cx / T).floor() as usize;
-        let x1 = (COLS - 1).min(x0 + (W as f32 / T).ceil() as usize + 1);
-        for yy in 0..ROWS {
-            for xx in x0..=x1 {
-                let ch = self.map.0[yy][xx];
-                let (px, py) = (xx as f32 * T, yy as f32 * T);
-                match ch {
-                    b'#' => {
-                        g.fill_rect(px, py, T, T, c("#3a3156"));
-                        g.fill_rect(px, py + 7.0, T, 1.0, c("#2a2342"));
-                        let (a, b) = if yy % 2 == 1 { (4.0, 11.0) } else { (11.0, 4.0) };
-                        g.fill_rect(px + a, py, 1.0, 7.0, c("#2a2342"));
-                        g.fill_rect(px + b, py + 8.0, 1.0, 8.0, c("#2a2342"));
-                        if yy > 0 && self.map.0[yy - 1][xx] != b'#' {
-                            g.fill_rect(px, py, T, 2.0, c("#4c4270"));
-                        }
-                    }
-                    b'=' => {
-                        g.fill_rect(px, py, T, 4.0, c("#7a5130"));
-                        g.fill_rect(px, py, T, 1.0, c("#9c6c40"));
-                        g.fill_rect(px + 2.0, py + 4.0, 2.0, 3.0, c("#5a3a22"));
-                        g.fill_rect(px + 12.0, py + 4.0, 2.0, 3.0, c("#5a3a22"));
-                    }
-                    b'~' => {
-                        g.fill_rect(px, py + 3.0, T, T - 3.0, c("#b86a12"));
-                        let mut i = 0.0;
-                        while i < T {
-                            g.fill_rect(px + i, py + 3.0 + (t * 3.0 + (px + i) * 0.3).sin().round(), 2.0, 2.0, c("#f2a93a"));
-                            i += 2.0;
-                        }
-                        if (xx as i64 * 7 + (t * 2.0).floor() as i64) % 5 == 0 {
-                            g.fill_rect(px + ((xx * 5) % 12) as f32, py + 6.0 - (t * 8.0) % 4.0, 2.0, 2.0, c("#ffd36b"));
-                        }
-                    }
-                    b'^' => {
-                        g.fill_rect(px, py, T, T, c("#3a3156"));
-                        let mut i = 1.0;
-                        while i < T {
-                            g.fill_rect(px + i, py, 2.0, 5.0, c("#15121f"));
-                            i += 3.0;
-                        }
-                    }
-                    _ => {}
-                }
-            }
-        }
-        // drafts
-        for v in &self.vents {
-            if v.x1 < cx || v.x0 > cx + W as f32 {
-                continue;
-            }
-            let n = if v.on { 14 } else { 3 };
-            let col = if v.on { c("#c8d2ff59") } else { c("#c8d2ff1f") };
-            for i in 0..n {
-                let span = 12.0 * T - v.top;
-                let yy = 12.0 * T - ((t * if v.on { 140.0 } else { 30.0 } + i as f32 * 37.0) % span);
-                let xx = v.x0 + ((i * 13) as f32 % (v.x1 - v.x0)) + (t * 5.0 + i as f32).sin() * 2.0;
-                g.fill_rect(xx, yy, 1.0, if v.on { 6.0 } else { 3.0 }, col);
-            }
-        }
-        for l in &self.lamps {
-            g.pic(&self.art.lamp, (l.x - 6.0).round(), l.y - 6.0, false, 1.0);
-            flame(g, l.x + 5.0, l.y - 6.0, 0.8, t);
-        }
-        for cd in &self.candles {
-            g.pic(&self.art.candles[cd.n], (cd.x - 3.0).round(), cd.y - 10.0, false, 1.0);
-            if cd.lit {
-                flame(g, cd.x, cd.y - 10.0, 0.9, t);
-            }
-        }
-        for d in &self.drops {
-            if !d.got {
-                let yy = d.y + (t * 3.0 + d.x).sin() * 1.5;
-                g.ellipse(d.x, yy - 0.5, 3.0, 3.6, 0.0, c("#e8a52a"));
-                g.ellipse(d.x, yy - 4.0, 1.4, 1.8, 0.0, c("#e8a52a"));
-                g.fill_rect(d.x - 2.0, yy - 1.0, 1.0, 2.0, c("#fff2b0"));
-            }
-        }
-        for d in &self.dreidels {
-            g.pic(&self.art.dreidel[(d.sp * 10.0) as usize % 2], (d.x - 5.0).round(), (d.y - 12.0).round(), false, 1.0);
-        }
-        // the menorah
-        let (mx, my) = (self.menorah.0 + 8.0, self.menorah.1);
-        let gold = c("#b7871a");
-        g.fill_rect(mx - 10.0, my - 4.0, 20.0, 4.0, gold);
-        g.fill_rect(mx - 2.0, my - 30.0, 4.0, 26.0, gold);
-        for i in 1..=4 {
-            let r = i as f32 * 7.0;
-            g.fill_rect(mx - r, my - 30.0, 2.0, 1.0 + i as f32 * 3.0, gold);
-            g.fill_rect(mx + r - 2.0, my - 30.0, 2.0, 1.0 + i as f32 * 3.0, gold);
-            g.fill_rect(mx - r, my - 30.0 + i as f32 * 3.0, r, 2.0, gold);
-            g.fill_rect(mx, my - 30.0 + i as f32 * 3.0, r, 2.0, gold);
-        }
-        g.fill_rect(mx - 30.0, my - 32.0, 60.0, 2.0, c("#f0c35a"));
-        g.fill_rect(mx - 3.0, my - 40.0, 6.0, 3.0, c("#f0c35a"));
-        for (i, col) in CANDLE_COLS.iter().enumerate() {
-            let x = mx - 28.0 + i as f32 * 7.0 + if i >= 4 { 1.0 } else { 0.0 };
-            g.fill_rect(x, my - 38.0, 3.0, 6.0, c(col));
-            if self.menorah_lit && self.finale_t > 0.3 + i as f32 * 0.12 {
-                flame(g, x + 1.5, my - 38.0, 0.7, t);
-            }
-        }
-        // the kitchen door
-        let (dx, dy) = self.door;
-        g.fill_rect(dx, dy - 40.0, 26.0, 40.0, c("#5a3a22"));
-        g.fill_rect(dx + 4.0, dy - 36.0, 18.0, 36.0, if self.menorah_lit { c("#ffd98a") } else { c("#3a2616") });
-        g.fill_rect(dx + 18.0, dy - 18.0, 2.0, 2.0, c("#c98a3a"));
-        // the shamash
-        let bob = if self.s.found && !self.s.on_menorah { (self.s.bob * 9.0).sin() } else { 0.0 };
-        let (sx, sy) = ((self.s.x - 5.0).round(), (self.s.y - 14.0 + bob).round());
-        g.pic(if self.s.found { &self.art.shamash } else { &self.art.sleep }, sx, sy, false, 1.0);
-        if self.s.lit {
-            flame(g, sx + 5.0, sy, 1.1, t);
-        }
-        if !self.s.found {
-            g.text("z", sx + 12.0, sy - 12.0 - (t * 6.0) % 6.0, c("#c9cff0"));
-        }
-        // the latke
-        if self.state != State::Title {
-            let p = &self.p;
-            let (lx, ly) = ((p.x - 8.0).round(), (p.y - 11.0).round());
-            let ph = p.walk.sin();
-            let feet = c("#6e3f0f");
-            if p.ground {
-                g.fill_rect(lx + 4.0 + (ph * 1.5).round(), ly + 10.0, 2.0, 2.0, feet);
-                g.fill_rect(lx + 10.0 - (ph * 1.5).round(), ly + 10.0, 2.0, 2.0, feet);
-            } else {
-                g.fill_rect(lx + 3.0, ly + 9.0, 2.0, 2.0, feet);
-                g.fill_rect(lx + 11.0, ly + 9.0, 2.0, 2.0, feet);
-            }
-            let squash = if p.ground { 0.0 } else if p.vy < 0.0 { -1.0 } else { 1.0 };
-            let blink = ((t * 0.7).floor() as i64) % 6 == 0 && (t * 0.7) % 1.0 < 0.15;
-            g.pic(if blink { &self.art.blink } else { &self.art.latke }, lx, ly - 1.0 - squash, p.face < 0.0, 1.0);
-            if self.boost > 0.2 {
-                for i in 0..3 {
-                    g.fill_rect(lx - 4.0 - i as f32 * 5.0, ly + 3.0 + i as f32 * 2.0, 3.0, 1.0, c("#ffe69699"));
-                }
-            }
-        }
-        for p in &self.parts {
-            g.fill_rect(p.x.round(), p.y.round(), 2.0, 2.0, p.c);
-        }
-        // the darkness, and its lights
-        let n = self.lit() as f32;
-        let fl = (t * 13.0).sin() * 1.5;
-        let mut lights = vec![(self.p.x, self.p.y - 6.0, 30.0 + fl, 1.0)];
-        if self.s.lit {
-            lights.push((self.s.x, self.s.y - 16.0, if self.s.found { 52.0 + n * 9.0 } else { 44.0 } + fl, 1.0));
-        }
-        for cd in self.candles.iter().filter(|c| c.lit) {
-            lights.push((cd.x, cd.y - 14.0, 30.0 + n * 6.0 + fl, 1.0));
-        }
-        for l in &self.lamps {
-            lights.push((l.x + 5.0, l.y - 8.0, 26.0 + fl, 0.9));
-        }
-        for xx in x0..=x1 {
-            if self.map.0[12][xx] == b'~' {
-                lights.push((xx as f32 * T + 8.0, 12.0 * T + 4.0, 22.0, 0.55));
-            }
-        }
-        if self.menorah_lit {
-            lights.push((self.menorah.0 + 8.0, self.menorah.1 - 30.0, 60.0 + self.finale_t * 60.0, 1.0));
-        }
-        g.darkness(self.dark, &lights);
-        g.ox = 0.0;
-        if self.lurch > 0.6 {
-            g.fill_rect(0.0, 0.0, W as f32, H as f32, c("#ffdc8c").alpha((self.lurch - 0.6) * 0.15));
-        }
-        if self.flash > 0.0 {
-            g.fill_rect(0.0, 0.0, W as f32, H as f32, Rgba([0, 0, 0, 255]).alpha(self.flash * 3.0));
-        }
-        if self.s.say_t > 0.0 && !self.s.say.is_empty() {
-            bubble(g, &self.s.say, self.s.x - cx, self.s.y - 34.0);
-        }
-        // HUD
-        if self.state == State::Play {
-            for i in 0..8 {
-                g.pic(&self.art.candles[i], 8.0 + i as f32 * 9.0, 8.0, false, 1.0);
-                if self.candles[i].lit {
-                    flame(g, 11.0 + i as f32 * 9.0, 8.0, 0.6, t);
-                } else {
-                    g.fill_rect(8.0 + i as f32 * 9.0, 8.0, 6.0, 10.0, c("#04030e99"));
-                }
-            }
-            let d = format!("*{}", self.drops_got);
-            g.text(&d, W as f32 - 8.0 - Canvas::text_width(&d), 8.0, c("#f2cf6e"));
-            if self.joined_t > 0.0 && !self.joined.is_empty() {
-                g.text(&format!("+ {}", self.joined), 8.0, 24.0, c("#ecebf7").alpha(self.joined_t.min(1.0)));
-            }
-        }
-        match self.state {
-            State::Title => card(g, &["THE SHAMASH LEVEL", "", "Someone blew out every", "candle in the house.", "", "Find the shamash.", "", "tap or press a key"]),
-            State::Won => {
-                let oops = format!("oil drops {}   oops {}", self.drops_got, self.deaths);
-                let time = format!("time {}:{:02}", (self.timer / 60.0) as u32, (self.timer % 60.0) as u32);
-                card(g, &["CHAG SAMEACH!", "", "Eight candles and", "the shamash.", "", &oops, &time, "", if self.win_t > 2.5 { "tap to go on" } else { "" }]);
-            }
-            State::Play => {}
-        }
+    fn as_any(&self) -> &dyn std::any::Any {
+        self
     }
+
 }
 
 /// For bots and tests.
