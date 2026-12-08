@@ -197,6 +197,10 @@ box(17, 21, 26, 26, 'b'); set(17, 25, 'b');   // the bed
 box(12, 13, 24, 26, 'k');                 // the wardrobe
 box(4, 9, 23, 26, 'k');                   // the chest of drawers under the window: once the candles light Aish, it pops you up
 things.menorah = { x: 7 * T + 8, y: 23 * T };
+// the coal pit under the trapdoor (Veesh 2026-12-08: miss the pop off the chest and it's burnt
+// away, the menorah with it, and you were stuck on the floor): the chest's fire lights it, and
+// a lit Aish lights it again, so it always pops you back up; the menorah drops to the floor.
+set(3, 27, 'o'); set(4, 27, 'o'); set(5, 27, 'o');
 for (const x of [24, 22, 19, 15, 11]) drop(x, x > 16 ? 25 : 23);
 box(3, 6, 20, 20, '=');                   // the trapdoor into the attic
 // Attic (rows 14-19), the shout. The floorboards burn behind you and bounce you; a kettle on a beam
@@ -288,6 +292,7 @@ function die(why = 'restart') {
   // the fire since the last bucket goes back as it was, and whatever's burning goes out
   for (const b of burnt) if (!'cdp'.includes(b.ch)) set(b.x, b.y, b.ch); // curtains and doors stay open: they're ways you made
   burnt = []; fire.clear(); wet.clear(); spills = [];
+  if (things.menorah) things.menorah.y = 23 * T;   // back on the chest (it drops again if that's gone)
   for (const p of things.pots) { p.dir = 0; p.spill = 0; p.zone = null; }
   P.x = check.x; P.y = check.y; P.vx = 0; P.vy = 0;
   A.trail = []; if (A.found && !A.settled) { A.x = P.x - 14; A.y = P.y - 6; } A.cool = 0.8; A.out = !!check.out;
@@ -378,6 +383,8 @@ function update(dt) {
       for (let i = 0; i < 14; i++) parts.push({ x: A.x, y: A.y - 6, vx: (Math.random() - .5) * 40, vy: -30 - Math.random() * 50, t: 1.1, c: '#c8c8d8' });
     }
     const M = things.menorah;
+    // burnt out from under it, the menorah drops to whatever's below
+    if (M) while (M.y < ROWS * T && !solid(tileAt(M.x, M.y + 1)) && tileAt(M.x, M.y + 1) !== '=') M.y += T;
     if (A.out && M && Math.abs(A.x - M.x) < 26 && A.y > M.y - 34 && A.y < M.y + 8) {
       A.out = false; A.cool = 0.3; say('Candles! I\'m back!', 2.4); bandHit();
       for (let i = 0; i < 16; i++) parts.push({ x: A.x, y: A.y - 6, vx: (Math.random() - .5) * 90, vy: -Math.random() * 110, t: .8, c: i % 2 ? '#ffb53a' : '#fff3c0' });
