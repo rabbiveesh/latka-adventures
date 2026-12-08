@@ -87,6 +87,7 @@ pub fn set_screen_h(h: i32, gfx: &Gfx, images: &mut Assets<Image>, world: &mut T
         img.resize(Extent3d { width: W as u32, height: h as u32, depth_or_array_layers: 1 });
     }
     world.translation.y = -(h as f32) / 2.0;
+    world.scale = Vec3::ONE;
     hud.translation.y = -(h as f32) / 2.0;
     if let Projection::Orthographic(o) = outer {
         o.scaling_mode = ScalingMode::AutoMin { min_width: W as f32, min_height: h as f32 };
