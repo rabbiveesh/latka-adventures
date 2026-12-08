@@ -232,6 +232,42 @@ impl Latke {
         }
     }
 
+    /// [`Latke::step`] among solid boxes (x0, x1, top, bottom; y down) that aren't tiles: their tops
+    /// carry you (one-way, from above) and their sides stop you (Nat Han's carriers and blockers).
+    pub fn step_among(&mut self, grid: &impl Grid, feel: &Feel, boxes: &[(f32, f32, f32, f32)], dt: f32) {
+        let rows = grid.height() as f32;
+        let up = |y: f32| rows * T - y;
+        let carriers: Vec<tilebody::Carrier> = boxes
+            .iter()
+            .enumerate()
+            .map(|(i, &(x0, x1, y0, _))| tilebody::Carrier {
+                id: bevy::ecs::entity::Entity::from_raw_u32(i as u32 + 1).unwrap_or(bevy::ecs::entity::Entity::PLACEHOLDER),
+                x: (x0 + x1) / 2.0,
+                half_w: (x1 - x0) / 2.0,
+                top: up(y0),
+                prev_top: up(y0),
+                carry: Vec2::ZERO,
+                launches: false,
+            })
+            .collect();
+        let blockers: Vec<(Vec2, Vec2)> = boxes.iter().map(|&(x0, x1, y0, y1)| (Vec2::new(x0, up(y1)), Vec2::new(x1, up(y0)))).collect();
+        let half = Vec2::new(self.w / 2.0, self.h / 2.0);
+        let mut pos = Vec2::new(self.x, rows * T - self.y + half.y);
+        self.body.half = half;
+        self.body.vel = Vec2::new(self.vx, -self.vy);
+        self.body.on_ground = self.ground;
+        let fall = Fall { gravity: feel.gravity, max_fall: feel.max_fall, tiles: TileMood::default() };
+        let c = step_body(grid, &mut pos, &mut self.body, fall, &carriers, &blockers, &[], dt);
+        self.x = pos.x;
+        self.y = rows * T - (pos.y - half.y);
+        self.vx = if c.blocked_x { 0.0 } else { self.body.vel.x };
+        self.vy = -self.body.vel.y;
+        self.ground = c.ground;
+        if self.vx.abs() > 10.0 && self.ground {
+            self.walk += dt * self.vx.abs() / 9.0;
+        }
+    }
+
     /// Does the latke's box overlap (x0..x1, y0..y1) (y down)?
     pub fn overlaps(&self, x0: f32, x1: f32, y0: f32, y1: f32) -> bool {
         self.x + self.w / 2.0 > x0 && self.x - self.w / 2.0 < x1 && self.y > y0 && self.y - self.h < y1

@@ -8,6 +8,8 @@ pub mod audio;
 pub mod bars;
 pub mod bars_view;
 pub mod canvas;
+pub mod cheese;
+pub mod cheese_view;
 pub mod fire;
 pub mod donut;
 pub mod donut_view;
@@ -100,7 +102,7 @@ pub fn plugin(app: &mut App) {
         .add_systems(Startup, (gfx::setup, gfx::bake_flames))
         .add_systems(PreUpdate, read_input)
         .add_systems(FixedUpdate, step_level)
-        .add_systems(Update, (menus, play_control, enter_screen, menu_view, shamash_view::sync, fire_view::sync, donut_view::sync, bars_view::sync, gfx::flicker_flames).chain());
+        .add_systems(Update, (menus, play_control, enter_screen, menu_view, shamash_view::sync, fire_view::sync, donut_view::sync, bars_view::sync, cheese_view::sync, gfx::flicker_flames).chain());
 }
 
 fn all_open() -> bool {
@@ -180,6 +182,7 @@ fn make_level_plain(id: &str) -> Option<Box<dyn Level>> {
         "fire" => Some(Box::new(fire::FireLevel::new())),
         "donut" => Some(Box::new(donut::DonutLevel::new())),
         "bars" => Some(Box::new(bars::BarsLevel::new())),
+        "cheese" => Some(Box::new(cheese::CheeseLevel::new())),
         _ => None,
     }
 }
@@ -334,6 +337,9 @@ fn enter_screen(screen: Res<Screen>, mut menu: ResMut<Menu>, playing: Res<Playin
             }
             if let Some(l) = playing.level.as_ref().and_then(|l| l.as_any().downcast_ref::<bars::BarsLevel>()) {
                 bars_view::spawn(l, &mut commands, &mut images, &mut gfx, &flames);
+            }
+            if let Some(l) = playing.level.as_ref().and_then(|l| l.as_any().downcast_ref::<cheese::CheeseLevel>()) {
+                cheese_view::spawn(l, &mut commands, &mut images, &mut gfx, &flames);
             }
         }
     }
