@@ -7,6 +7,8 @@
 pub mod audio;
 pub mod canvas;
 pub mod fire;
+pub mod donut;
+pub mod donut_view;
 pub mod fire_view;
 pub mod font;
 pub mod gfx;
@@ -94,7 +96,7 @@ pub fn plugin(app: &mut App) {
         .add_systems(Startup, (gfx::setup, gfx::bake_flames))
         .add_systems(PreUpdate, read_input)
         .add_systems(FixedUpdate, step_level)
-        .add_systems(Update, (menus, play_control, enter_screen, menu_view, shamash_view::sync, fire_view::sync, gfx::flicker_flames).chain());
+        .add_systems(Update, (menus, play_control, enter_screen, menu_view, shamash_view::sync, fire_view::sync, donut_view::sync, gfx::flicker_flames).chain());
 }
 
 fn all_open() -> bool {
@@ -147,6 +149,7 @@ pub fn make_level(id: &str) -> Option<Box<dyn Level>> {
     match id {
         "shamash" => Some(Box::new(shamash::ShamashLevel::new())),
         "fire" => Some(Box::new(fire::FireLevel::new())),
+        "donut" => Some(Box::new(donut::DonutLevel::new())),
         _ => None,
     }
 }
@@ -262,13 +265,14 @@ fn play_control(input: Res<Input>, mut screen: ResMut<Screen>, mut playing: ResM
 
 /// A new screen: clear the old one's entities and put up the new one's.
 #[allow(clippy::too_many_arguments)]
-fn enter_screen(screen: Res<Screen>, mut menu: ResMut<Menu>, playing: Res<Playing>, scoped: Query<Entity, With<Scoped>>, mut commands: Commands, mut images: ResMut<Assets<Image>>, mut gfx: ResMut<Gfx>, flames: Res<Flames>, mut cam: Single<&mut Transform, With<WorldCam>>) {
+fn enter_screen(screen: Res<Screen>, mut menu: ResMut<Menu>, playing: Res<Playing>, scoped: Query<Entity, With<Scoped>>, mut commands: Commands, mut images: ResMut<Assets<Image>>, mut gfx: ResMut<Gfx>, flames: Res<Flames>, mut cam: Single<&mut Transform, With<WorldCam>>, mut hud: Single<&mut Transform, (With<gfx::HudCam>, Without<WorldCam>)>, mut outer: Single<&mut Projection, With<gfx::OuterCam>>) {
     if !screen.is_changed() {
         return;
     }
     gfx::clear_scope(&mut commands, &scoped);
     cam.translation.x = W as f32 / 2.0;
-    cam.translation.y = -(canvas::H as f32) / 2.0;
+    let h = if *screen == Screen::Play { playing.level.as_ref().map_or(canvas::H, |l| l.screen_h()) } else { canvas::H };
+    gfx::set_screen_h(h, &gfx, &mut images, &mut cam, &mut hud, &mut outer);
     match *screen {
         Screen::Title => {
             for i in 0..9 {
@@ -293,6 +297,9 @@ fn enter_screen(screen: Res<Screen>, mut menu: ResMut<Menu>, playing: Res<Playin
             }
             if let Some(l) = playing.level.as_ref().and_then(|l| l.as_any().downcast_ref::<fire::FireLevel>()) {
                 fire_view::spawn(l, &mut commands, &mut images, &mut gfx, &flames);
+            }
+            if let Some(l) = playing.level.as_ref().and_then(|l| l.as_any().downcast_ref::<donut::DonutLevel>()) {
+                donut_view::spawn(l, &mut commands, &mut images, &mut gfx, &flames);
             }
         }
     }

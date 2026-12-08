@@ -27,6 +27,14 @@ const OUTER: RenderLayers = RenderLayers::layer(2);
 #[derive(Component)]
 pub struct WorldCam;
 
+/// The HUD's camera (on the pixel screen).
+#[derive(Component)]
+pub struct HudCam;
+
+/// The window's camera (shows the pixel screen, scaled).
+#[derive(Component)]
+pub struct OuterCam;
+
 /// The pixel screen's image and the text cache.
 #[derive(Resource)]
 pub struct Gfx {
@@ -55,6 +63,7 @@ pub fn setup(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
         RenderTarget::Image(screen.clone().into()),
         Msaa::Off,
         HUD,
+        HudCam,
         Transform::from_xyz(W as f32 / 2.0, -(H as f32) / 2.0, 0.0),
     ));
     commands.spawn((Sprite::from_image(screen.clone()), OUTER));
@@ -63,12 +72,25 @@ pub fn setup(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
         Camera { order: 0, clear_color: ClearColorConfig::Custom(Color::srgb_u8(0x0c, 0x0a, 0x18)), ..default() },
         Msaa::Off,
         OUTER,
+        OuterCam,
         Projection::Orthographic(OrthographicProjection {
             scaling_mode: ScalingMode::AutoMin { min_width: W as f32, min_height: H as f32 },
             ..OrthographicProjection::default_2d()
         }),
     ));
     commands.insert_resource(Gfx { screen, text: HashMap::new() });
+}
+
+/// Make the pixel screen `h` tall (384 wide): its image, the cameras on it, the window's scaling.
+pub fn set_screen_h(h: i32, gfx: &Gfx, images: &mut Assets<Image>, world: &mut Transform, hud: &mut Transform, outer: &mut Projection) {
+    if let Some(mut img) = images.get_mut(&gfx.screen) && img.height() != h as u32 {
+        img.resize(Extent3d { width: W as u32, height: h as u32, depth_or_array_layers: 1 });
+    }
+    world.translation.y = -(h as f32) / 2.0;
+    hud.translation.y = -(h as f32) / 2.0;
+    if let Projection::Orthographic(o) = outer {
+        o.scaling_mode = ScalingMode::AutoMin { min_width: W as f32, min_height: h as f32 };
+    }
 }
 
 /// A Bevy translation for JS pixel (x, y) (y down) at depth z, on whole pixels.

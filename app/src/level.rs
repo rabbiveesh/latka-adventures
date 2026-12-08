@@ -28,6 +28,10 @@ pub struct Ctx<'a> {
 pub trait Level: Send + Sync + 'static {
     /// The tempo its clock runs at with no band playing.
     fn bpm(&self) -> f64;
+    /// The screen's height while it's up (384 wide; most levels 224 tall).
+    fn screen_h(&self) -> i32 {
+        crate::canvas::H
+    }
     /// Start its band (the music is awake).
     fn start_music(&mut self, music: &mut Music);
     /// R: back to the last checkpoint.

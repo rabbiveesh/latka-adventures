@@ -15,7 +15,7 @@ pub const LEVELS: [LevelInfo; 8] = [
     LevelInfo { id: "temple", name: "The Sealed Jug", blurb: "Clean up the Beis HaMikdash.", ported: false },
     LevelInfo { id: "shamash", name: "The Shamash", blurb: "Light the eight candles.", ported: true },
     LevelInfo { id: "bars", name: "Al HaNissim", blurb: "Find the bars, ride the scroll.", ported: false },
-    LevelInfo { id: "donut", name: "The Donut Descent", blurb: "Every flavour, all the way down.", ported: false },
+    LevelInfo { id: "donut", name: "The Donut Descent", blurb: "Every flavour, all the way down.", ported: true },
     LevelInfo { id: "fire", name: "Aish", blurb: "Hot pots and flames.", ported: true },
 ];
 
