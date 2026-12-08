@@ -1,0 +1,27 @@
+[package]
+name = "latka_game"
+version = "0.1.0"
+edition = "2024"
+publish = false
+description = "Latka Adventures as a Bevy app (preview): the levels on Nat Han's physics and adaptive engine."
+
+[[bin]]
+name = "latka"
+path = "src/main.rs"
+
+[dependencies]
+latka = { path = "../crates/latka" }
+# Nat Han's crates (path deps while they're on a branch; a git dep once merged).
+tilebody = { path = "../../nat-han-adventures/crates/tilebody" }
+adapt_engine = { path = "../../nat-han-adventures/crates/adapt_engine" }
+bevy = { version = "0.19.1", default-features = false, features = ["2d", "ui", "default_font"] }
+kira = { version = "0.12", default-features = false, features = ["cpal"] }
+rtrb = "0.4"
+
+[features]
+default = ["dev"]
+dev = ["bevy/dynamic_linking"]
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+web-sys = { version = "0.3", features = ["Window", "Location", "Storage"] }
+getrandom_03 = { package = "getrandom", version = "0.3", features = ["wasm_js"] }
