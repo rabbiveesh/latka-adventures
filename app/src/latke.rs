@@ -48,6 +48,97 @@ pub struct Pad {
     pub l: bool,
     pub r: bool,
     pub j: bool,
+    /// The level's action (Space/C; Kinny's hold, cheese, a dreidel throw, the hammer...).
+    pub c: bool,
+    /// The second action (the cheese level's wine: X/Shift).
+    pub w: bool,
+    /// Down (into caves, off Pilpel).
+    pub d: bool,
+}
+
+/// One of a five-zone layout's buttons.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Btn {
+    C,
+    W,
+    D,
+}
+
+/// How a level reads the keys and touch zones (the JS levels' two layouts).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Controls {
+    /// Space and X jump too; touch: left 22% left, next 22% right, right half jump.
+    Simple,
+    /// Up/W/Z jump; Space/C are C; X is `x`; Enter is C if `enter`; Down/S are D. Touch: five
+    /// zones (left 20%, right 20%, two middle buttons `mid`, jump on the right 20%).
+    Five { mid: [Btn; 2], x: Btn, enter: bool },
+}
+
+/// The keys and touches held, before a level's layout reads them.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Raw {
+    pub l: bool,
+    pub r: bool,
+    /// Up, W, Z.
+    pub up: bool,
+    pub space: bool,
+    pub c: bool,
+    pub x: bool,
+    pub shift: bool,
+    pub enter: bool,
+    pub down: bool,
+    /// Touches, as a fraction of the width across.
+    pub touch: [f32; 6],
+    pub touches: usize,
+}
+
+impl Pad {
+    pub fn from_raw(raw: &Raw, controls: Controls) -> Pad {
+        let mut p = Pad { l: raw.l, r: raw.r, j: raw.up, ..Pad::default() };
+        let press = |p: &mut Pad, b: Btn| match b {
+            Btn::C => p.c = true,
+            Btn::W => p.w = true,
+            Btn::D => p.d = true,
+        };
+        match controls {
+            Controls::Simple => {
+                p.j |= raw.space || raw.x;
+                for &f in &raw.touch[..raw.touches] {
+                    if f < 0.22 {
+                        p.l = true;
+                    } else if f < 0.44 {
+                        p.r = true;
+                    } else if f > 0.5 {
+                        p.j = true;
+                    }
+                }
+            }
+            Controls::Five { mid, x, enter } => {
+                p.c |= raw.space || raw.c || (enter && raw.enter);
+                if raw.x {
+                    press(&mut p, x);
+                }
+                if raw.shift && x == Btn::W {
+                    p.w = true;
+                }
+                p.d |= raw.down;
+                for &f in &raw.touch[..raw.touches] {
+                    if f < 0.2 {
+                        p.l = true;
+                    } else if f < 0.4 {
+                        p.r = true;
+                    } else if f >= 0.42 && f < 0.61 {
+                        press(&mut p, mid[0]);
+                    } else if f >= 0.61 && f < 0.8 {
+                        press(&mut p, mid[1]);
+                    } else if f >= 0.8 {
+                        p.j = true;
+                    }
+                }
+            }
+        }
+        p
+    }
 }
 
 #[derive(Clone, Debug)]

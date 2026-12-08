@@ -32,6 +32,12 @@ pub trait Level: Send + Sync + 'static {
     fn screen_h(&self) -> i32 {
         crate::canvas::H
     }
+    /// Its keys and touch zones.
+    fn controls(&self) -> crate::latke::Controls {
+        crate::latke::Controls::Simple
+    }
+    /// A dev hook (`?try=<word>`): start somewhere to look at.
+    fn try_out(&mut self, _word: &str) {}
     /// Start its band (the music is awake).
     fn start_music(&mut self, music: &mut Music);
     /// R: back to the last checkpoint.

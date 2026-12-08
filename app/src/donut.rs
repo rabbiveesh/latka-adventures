@@ -1219,7 +1219,7 @@ mod tests {
                 if self.l.state == State::Won || self.l.p.x > stop_x {
                     return true;
                 }
-                self.pad = Pad { l: false, r: true, j: false };
+                self.pad = Pad { r: true, ..Pad::default() };
                 let p = &self.l.p;
                 let ex = p.x + self.l.size().0 / 2.0 + 2.0;
                 let under = self.l.map.get((ex / T).floor() as i32, ((p.y + 1.0) / T).floor() as i32);

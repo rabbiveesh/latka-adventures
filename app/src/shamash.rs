@@ -801,7 +801,7 @@ mod tests {
                     b.step();
                 }
             }
-            b.pad = Pad { l: false, r: true, j: true };
+            b.pad = Pad { l: false, r: true, j: true, ..Pad::default() };
             let mut made = false;
             for _ in 0..300 {
                 b.step();

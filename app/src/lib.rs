@@ -5,6 +5,8 @@
 //! same shape ([`save`]).
 
 pub mod audio;
+pub mod bars;
+pub mod bars_view;
 pub mod canvas;
 pub mod fire;
 pub mod donut;
@@ -27,7 +29,7 @@ use bevy::prelude::*;
 use audio::{Heard, Music};
 use canvas::{W, c};
 use gfx::{Clock, Flames, Gfx, HUD, Scoped, WorldCam, at, rect, sprite, text_w};
-use latke::Pad;
+use latke::{Controls, Pad, Raw};
 use level::{Ctx, Level, LevelEvent};
 use levels::LEVELS;
 use save::Progress;
@@ -54,6 +56,8 @@ pub struct Playing {
 #[derive(Resource, Default, Clone, Copy)]
 pub struct Input {
     pub pad: Pad,
+    /// The keys and touches as held (each level reads them its own way).
+    pub raw: Raw,
     /// Something went down this frame (the menus).
     pub pressed: bool,
     /// Something went down since the level's last step (the level's cards).
@@ -96,7 +100,7 @@ pub fn plugin(app: &mut App) {
         .add_systems(Startup, (gfx::setup, gfx::bake_flames))
         .add_systems(PreUpdate, read_input)
         .add_systems(FixedUpdate, step_level)
-        .add_systems(Update, (menus, play_control, enter_screen, menu_view, shamash_view::sync, fire_view::sync, donut_view::sync, gfx::flicker_flames).chain());
+        .add_systems(Update, (menus, play_control, enter_screen, menu_view, shamash_view::sync, fire_view::sync, donut_view::sync, bars_view::sync, gfx::flicker_flames).chain());
 }
 
 fn all_open() -> bool {
@@ -110,30 +114,47 @@ fn all_open() -> bool {
     }
 }
 
+/// `?try=<word>` / `LATKA_TRY=<word>`: a level starts somewhere to look at (a dev hook).
+fn try_word() -> Option<String> {
+    #[cfg(target_arch = "wasm32")]
+    {
+        let s = web_sys::window().and_then(|w| w.location().search().ok())?;
+        s.trim_start_matches('?').split('&').find_map(|kv| kv.strip_prefix("try=").map(str::to_string))
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        std::env::var("LATKA_TRY").ok()
+    }
+}
+
 fn read_input(keys: Res<ButtonInput<KeyCode>>, mouse: Res<ButtonInput<MouseButton>>, touches: Res<Touches>, windows: Query<&Window>, mut input: ResMut<Input>) {
     let any = |ks: &[KeyCode]| ks.iter().any(|k| keys.pressed(*k));
     let hit = |ks: &[KeyCode]| ks.iter().any(|k| keys.just_pressed(*k));
-    let mut pad = Pad {
+    let width = windows.iter().next().map(|w| w.width()).unwrap_or(1.0).max(1.0);
+    let mut raw = Raw {
         l: any(&[KeyCode::ArrowLeft, KeyCode::KeyA]),
         r: any(&[KeyCode::ArrowRight, KeyCode::KeyD]),
-        j: any(&[KeyCode::ArrowUp, KeyCode::KeyW, KeyCode::Space, KeyCode::KeyZ, KeyCode::KeyX]),
+        up: any(&[KeyCode::ArrowUp, KeyCode::KeyW, KeyCode::KeyZ]),
+        space: any(&[KeyCode::Space]),
+        c: any(&[KeyCode::KeyC]),
+        x: any(&[KeyCode::KeyX]),
+        shift: any(&[KeyCode::ShiftLeft, KeyCode::ShiftRight]),
+        enter: any(&[KeyCode::Enter, KeyCode::NumpadEnter]),
+        down: any(&[KeyCode::ArrowDown, KeyCode::KeyS]),
+        ..Raw::default()
     };
-    // Touch: the left 22% runs left, the next 22% right, the right half jumps (the JS layout).
-    let width = windows.iter().next().map(|w| w.width()).unwrap_or(1.0).max(1.0);
     for t in touches.iter() {
-        let f = t.position().x / width;
-        if f < 0.22 {
-            pad.l = true;
-        } else if f < 0.44 {
-            pad.r = true;
-        } else if f > 0.5 {
-            pad.j = true;
+        if raw.touches < raw.touch.len() {
+            raw.touch[raw.touches] = t.position().x / width;
+            raw.touches += 1;
         }
     }
+    let pad = Pad::from_raw(&raw, Controls::Simple);
     let tapped = touches.any_just_pressed() || mouse.just_pressed(MouseButton::Left);
     let pressed = tapped || keys.get_just_pressed().next().is_some();
     *input = Input {
         pad,
+        raw,
         pressed,
         latched: input.latched || pressed,
         up: hit(&[KeyCode::ArrowUp, KeyCode::KeyW]),
@@ -146,10 +167,19 @@ fn read_input(keys: Res<ButtonInput<KeyCode>>, mouse: Res<ButtonInput<MouseButto
 
 /// Make the level at `i` (the ported ones).
 pub fn make_level(id: &str) -> Option<Box<dyn Level>> {
+    let mut l = make_level_plain(id)?;
+    if let Some(w) = try_word() {
+        l.try_out(&w);
+    }
+    Some(l)
+}
+
+fn make_level_plain(id: &str) -> Option<Box<dyn Level>> {
     match id {
         "shamash" => Some(Box::new(shamash::ShamashLevel::new())),
         "fire" => Some(Box::new(fire::FireLevel::new())),
         "donut" => Some(Box::new(donut::DonutLevel::new())),
+        "bars" => Some(Box::new(bars::BarsLevel::new())),
         _ => None,
     }
 }
@@ -164,7 +194,8 @@ fn step_level(screen: Res<Screen>, mut input: ResMut<Input>, mut playing: ResMut
     let Some(level) = level.as_mut() else { return };
     *t += dt as f64;
     let heard = music.heard().unwrap_or_else(|| Heard::fake(*t, level.bpm()));
-    let mut cx = Ctx { pad: input.pad, pressed: input.latched, heard, music: &mut music, assists: assist.0.levers(), events: Vec::new() };
+    let pad = Pad::from_raw(&input.raw, level.controls());
+    let mut cx = Ctx { pad, pressed: input.latched, heard, music: &mut music, assists: assist.0.levers(), events: Vec::new() };
     input.latched = false;
     level.update(&mut cx, dt);
     for e in cx.events {
@@ -300,6 +331,9 @@ fn enter_screen(screen: Res<Screen>, mut menu: ResMut<Menu>, playing: Res<Playin
             }
             if let Some(l) = playing.level.as_ref().and_then(|l| l.as_any().downcast_ref::<donut::DonutLevel>()) {
                 donut_view::spawn(l, &mut commands, &mut images, &mut gfx, &flames);
+            }
+            if let Some(l) = playing.level.as_ref().and_then(|l| l.as_any().downcast_ref::<bars::BarsLevel>()) {
+                bars_view::spawn(l, &mut commands, &mut images, &mut gfx, &flames);
             }
         }
     }

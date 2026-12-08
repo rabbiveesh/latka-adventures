@@ -1139,7 +1139,7 @@ mod tests {
                         break;
                     }
                     let dx = 25.5 * T - self.l.p.x;
-                    self.pad = Pad { l: dx < -3.0, r: dx > 3.0, j: false };
+                    self.pad = Pad { l: dx < -3.0, r: dx > 3.0, ..Pad::default() };
                     self.frame();
                 }
                 self.ride(|_| 20.0, |row| row < 39.0);
