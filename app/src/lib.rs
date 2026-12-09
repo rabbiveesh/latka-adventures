@@ -24,6 +24,7 @@ pub mod latke;
 pub mod level;
 pub mod levels;
 pub mod medley;
+pub mod menu;
 pub mod save;
 pub mod shamash;
 pub mod shamash_view;
@@ -35,8 +36,8 @@ use adapt_engine::{StoryAssist, StoryEvent, reduce_story};
 use bevy::prelude::*;
 
 use audio::{Heard, Music};
-use canvas::{W, c};
-use gfx::{Clock, Flames, Gfx, HUD, Scoped, WorldCam, at, rect, sprite, text_w};
+use canvas::{Canvas, H, W};
+use gfx::{Clock, Flames, Gfx, HUD, Scoped, WorldCam, at, sprite};
 use latke::{Controls, Pad, Raw};
 use level::{Ctx, Level, LevelEvent};
 use levels::LEVELS;
@@ -72,6 +73,12 @@ pub struct Input {
     pub latched: bool,
     pub up: bool,
     pub down: bool,
+    pub left: bool,
+    pub right: bool,
+    /// Enter, Space or Z went down (play the picked level).
+    pub go: bool,
+    /// A tap or click, on the pixel screen.
+    pub tap: Option<Vec2>,
     pub back: bool,
     pub restart: bool,
     pub mute: bool,
@@ -81,8 +88,13 @@ pub struct Input {
 #[derive(Resource)]
 pub struct Menu {
     pub sel: usize,
-    pub note: String,
-    pub note_t: f32,
+    /// The first press on the title only starts the music (the title gets its song first).
+    pub started: bool,
+    /// MAZEL TOV! after a clear (seconds left), and the level it opened (NEW!).
+    pub cheer: f32,
+    pub just_opened: Option<usize>,
+    /// The title and select's picture.
+    pic: Option<(Canvas, Handle<Image>)>,
     /// `?all=1` / `LATKA_ALL=1`: every level open.
     pub all: bool,
     /// The medley is playing (title and level select).
@@ -99,7 +111,7 @@ pub fn plugin(app: &mut App) {
     app.insert_resource(Screen::Title)
         .insert_resource(Progress::load())
         .insert_resource(Time::<Fixed>::from_hz(120.0))
-        .insert_resource(Menu { sel: levels::first_pick(), note: String::new(), note_t: 0.0, all: all_open(), medley: false, dirty: true })
+        .insert_resource(Menu { sel: levels::first_pick(), started: false, cheer: 0.0, just_opened: None, pic: None, all: all_open(), medley: false, dirty: true })
         .insert_non_send(Music::default())
         .init_resource::<Playing>()
         .init_resource::<Input>()
@@ -135,7 +147,7 @@ fn try_word() -> Option<String> {
     }
 }
 
-fn read_input(keys: Res<ButtonInput<KeyCode>>, mouse: Res<ButtonInput<MouseButton>>, touches: Res<Touches>, windows: Query<&Window>, mut input: ResMut<Input>) {
+fn read_input(keys: Res<ButtonInput<KeyCode>>, mouse: Res<ButtonInput<MouseButton>>, touches: Res<Touches>, windows: Query<&Window>, outer: Query<(&Camera, &GlobalTransform), With<gfx::OuterCam>>, mut input: ResMut<Input>) {
     let any = |ks: &[KeyCode]| ks.iter().any(|k| keys.pressed(*k));
     let hit = |ks: &[KeyCode]| ks.iter().any(|k| keys.just_pressed(*k));
     let width = windows.iter().next().map(|w| w.width()).unwrap_or(1.0).max(1.0);
@@ -160,6 +172,13 @@ fn read_input(keys: Res<ButtonInput<KeyCode>>, mouse: Res<ButtonInput<MouseButto
     let pad = Pad::from_raw(&raw, Controls::Simple);
     let tapped = touches.any_just_pressed() || mouse.just_pressed(MouseButton::Left);
     let pressed = tapped || keys.get_just_pressed().next().is_some();
+    // where a tap or click landed on the pixel screen (centred on the outer camera)
+    let at_window = touches.iter_just_pressed().next().map(|t| t.position()).or_else(|| if mouse.just_pressed(MouseButton::Left) { windows.iter().next().and_then(|w| w.cursor_position()) } else { None });
+    let tap = at_window.and_then(|p| {
+        let (cam, gt) = outer.iter().next()?;
+        let w = cam.viewport_to_world_2d(gt, p).ok()?;
+        Some(Vec2::new(w.x + W as f32 / 2.0, H as f32 / 2.0 - w.y))
+    });
     *input = Input {
         pad,
         raw,
@@ -167,6 +186,10 @@ fn read_input(keys: Res<ButtonInput<KeyCode>>, mouse: Res<ButtonInput<MouseButto
         latched: input.latched || pressed,
         up: hit(&[KeyCode::ArrowUp, KeyCode::KeyW]),
         down: hit(&[KeyCode::ArrowDown, KeyCode::KeyS]),
+        left: hit(&[KeyCode::ArrowLeft, KeyCode::KeyA]),
+        right: hit(&[KeyCode::ArrowRight, KeyCode::KeyD]),
+        go: hit(&[KeyCode::Enter, KeyCode::NumpadEnter, KeyCode::Space, KeyCode::KeyZ]),
+        tap,
         back: hit(&[KeyCode::Escape]),
         restart: hit(&[KeyCode::KeyR]),
         mute: hit(&[KeyCode::KeyM]),
@@ -238,48 +261,42 @@ fn menus(time: Res<Time>, input: Res<Input>, mut screen: ResMut<Screen>, mut men
         menu.medley = true;
         medley::play(&mut music, LEVELS.iter().filter(|l| progress.cleared(l.id)).count() as u32);
     }
-    if menu.note_t > 0.0 {
-        menu.note_t -= time.delta_secs();
-        if menu.note_t <= 0.0 {
-            menu.dirty = true;
-        }
-    }
+    menu.cheer = (menu.cheer - time.delta_secs() * 0.5).max(0.0);
     match *screen {
         Screen::Title => {
             if input.pressed {
-                *screen = Screen::Select;
+                if menu.started {
+                    *screen = Screen::Select;
+                }
+                menu.started = true;
             }
         }
         Screen::Select => {
-            let n = LEVELS.len();
-            if input.up {
-                menu.sel = (menu.sel + n - 1) % n;
-                menu.dirty = true;
+            let n = LEVELS.len() as i32;
+            let step = (input.right as i32 - input.left as i32) + (input.down as i32 - input.up as i32) * menu::COLS as i32;
+            let to = menu.sel as i32 + step;
+            if step != 0 && to >= 0 && to < n {
+                menu.sel = to as usize;
             }
-            if input.down {
-                menu.sel = (menu.sel + 1) % n;
-                menu.dirty = true;
+            let mut go = input.go;
+            if let Some(p) = input.tap
+                && let Some(i) = menu::card_under(p.x, p.y)
+            {
+                menu.sel = i;
+                go = true;
             }
             if input.back {
                 *screen = Screen::Title;
             }
-            if input.pressed && !input.up && !input.down && !input.back {
-                let i = menu.sel;
-                if !levels::open(i, &progress, menu.all) {
-                    menu.note = "Clear the levels before it first!".into();
-                    menu.note_t = 2.5;
-                    menu.dirty = true;
-                } else if let Some(mut l) = make_level(LEVELS[i].id) {
-                    l.start_music(&mut music);
-                    menu.medley = false;
-                    assist.0 = reduce_story(std::mem::take(&mut assist.0), StoryEvent::LevelStarted { expected_deaths_per_segment: 1 });
-                    *playing = Playing { level: Some(l), index: i, t: 0.0, cleared: false };
-                    *screen = Screen::Play;
-                } else {
-                    menu.note = "Not in the Bevy build yet!".into();
-                    menu.note_t = 2.5;
-                    menu.dirty = true;
-                }
+            let i = menu.sel;
+            if go && levels::open(i, &progress, menu.all)
+                && let Some(mut l) = make_level(LEVELS[i].id)
+            {
+                l.start_music(&mut music);
+                menu.medley = false;
+                assist.0 = reduce_story(std::mem::take(&mut assist.0), StoryEvent::LevelStarted { expected_deaths_per_segment: 1 });
+                *playing = Playing { level: Some(l), index: i, t: 0.0, cleared: false };
+                *screen = Screen::Play;
             }
         }
         Screen::Play => {}
@@ -287,7 +304,7 @@ fn menus(time: Res<Time>, input: Res<Input>, mut screen: ResMut<Screen>, mut men
 }
 
 /// Back, restart, and the tap that ends a won level.
-fn play_control(input: Res<Input>, mut screen: ResMut<Screen>, mut playing: ResMut<Playing>, mut music: NonSendMut<Music>, mut assist: ResMut<Assist>) {
+fn play_control(input: Res<Input>, mut screen: ResMut<Screen>, mut playing: ResMut<Playing>, mut music: NonSendMut<Music>, mut assist: ResMut<Assist>, mut menu: ResMut<Menu>, progress: Res<Progress>) {
     if *screen != Screen::Play {
         return;
     }
@@ -303,6 +320,17 @@ fn play_control(input: Res<Input>, mut screen: ResMut<Screen>, mut playing: ResM
         music.stop();
         *screen = Screen::Select;
         playing.level = None;
+        // a win: back to the select with the next level picked (NEW! if this opened it)
+        if playing.cleared {
+            let i = playing.index;
+            menu.cheer = 2.5;
+            if i + 1 < LEVELS.len() {
+                menu.sel = i + 1;
+                if progress.clears.get(LEVELS[i].id).copied() == Some(1) && !progress.cleared(LEVELS[i + 1].id) {
+                    menu.just_opened = Some(i + 1);
+                }
+            }
+        }
     }
 }
 
@@ -317,23 +345,13 @@ fn enter_screen(screen: Res<Screen>, mut menu: ResMut<Menu>, playing: Res<Playin
     let h = if *screen == Screen::Play { playing.level.as_ref().map_or(canvas::H, |l| l.screen_h()) } else { canvas::H };
     gfx::set_screen_h(h, &gfx, &mut images, &mut cam, &mut hud, &mut outer);
     match *screen {
-        Screen::Title => {
-            for i in 0..9 {
-                let x = 120.0 + i as f32 * 18.0;
-                commands.spawn((rect(c("#eef0ff"), 4.0, 14.0), at(x, 70.0, 1.0), HUD, Scoped));
-                commands.spawn((gfx::flame(&flames, x + 2.0, 70.0, 1.0, 1.1), HUD, Scoped));
-            }
-            commands.spawn((rect(c("#b7871a"), 160.0, 4.0), at(112.0, 84.0, 1.0), HUD, Scoped));
-            commands.spawn((rect(c("#b7871a"), 8.0, 30.0), at(188.0, 88.0, 1.0), HUD, Scoped));
-            for (s, y, col) in [("LATKA ADVENTURES", 30.0, "#f0c35a"), ("eight little lights", 46.0, "#c9cff0"), ("Bevy build (preview)", 200.0, "#8a7cf0")] {
-                let img = gfx.text(&mut images, s, c(col));
-                commands.spawn((sprite(img), at(W as f32 / 2.0 - text_w(s) / 2.0, y, 1.0), HUD, Scoped));
-            }
-            let s = "tap or press a key";
-            let img = gfx.text(&mut images, s, c("#ecebf7"));
-            commands.spawn((sprite(img), at(W as f32 / 2.0 - text_w(s) / 2.0, 150.0, 1.0), HUD, Scoped, Blink));
+        Screen::Title | Screen::Select => {
+            let cv = Canvas::new(W, canvas::H);
+            let img = images.add(gfx::image_of(&cv));
+            commands.spawn((sprite(img.clone()), at(0.0, 0.0, 1.0), HUD, Scoped));
+            menu.pic = Some((cv, img));
+            menu.dirty = true;
         }
-        Screen::Select => menu.dirty = true,
         Screen::Play => {
             if let Some(l) = playing.level.as_ref().and_then(|l| l.as_any().downcast_ref::<shamash::ShamashLevel>()) {
                 shamash_view::spawn(l, &mut commands, &mut images, &mut gfx, &flames);
@@ -363,54 +381,23 @@ fn enter_screen(screen: Res<Screen>, mut menu: ResMut<Menu>, playing: Res<Playin
     }
 }
 
-/// Blinks once a second (the title's prompt).
-#[derive(Component)]
-struct Blink;
-
-/// One of the level select's entities.
-#[derive(Component)]
-struct SelectItem;
-
-#[allow(clippy::too_many_arguments)]
-fn menu_view(screen: Res<Screen>, mut menu: ResMut<Menu>, progress: Res<Progress>, clock: Res<Clock>, items: Query<Entity, With<SelectItem>>, mut blink: Query<&mut Visibility, With<Blink>>, mut commands: Commands, mut images: ResMut<Assets<Image>>, mut gfx: ResMut<Gfx>) {
-    for mut v in &mut blink {
-        *v = if (clock.0 * 2.0) as i32 % 2 == 0 { Visibility::Inherited } else { Visibility::Hidden };
-    }
-    if *screen != Screen::Select || !menu.dirty {
+/// The title and the level select: redrawn every frame, like the JS's canvas.
+fn menu_view(screen: Res<Screen>, mut menu: ResMut<Menu>, progress: Res<Progress>, clock: Res<Clock>, music: NonSend<Music>, mut images: ResMut<Assets<Image>>) {
+    if *screen == Screen::Play {
         return;
     }
-    menu.dirty = false;
-    for e in &items {
-        commands.entity(e).despawn();
-    }
-    let mut put = |commands: &mut Commands, gfx: &mut Gfx, s: &str, x: f32, y: f32, col: &str| {
-        let img = gfx.text(&mut images, s, c(col));
-        commands.spawn((sprite(img), at(x, y, 2.0), HUD, Scoped, SelectItem));
-    };
-    let mid = |s: &str| W as f32 / 2.0 - text_w(s) / 2.0;
-    put(&mut commands, &mut gfx, "PICK A LEVEL", mid("PICK A LEVEL"), 10.0, "#f0c35a");
-    for (i, l) in LEVELS.iter().enumerate() {
-        let y = 28.0 + i as f32 * 20.0;
-        let open = levels::open(i, &progress, menu.all);
-        if i == menu.sel {
-            commands.spawn((rect(c("#f0c35a"), W as f32 - 48.0, 16.0), at(24.0, y - 3.0, 1.0), HUD, Scoped, SelectItem));
-            commands.spawn((rect(c("#2e2650"), W as f32 - 50.0, 14.0), at(25.0, y - 2.0, 1.1), HUD, Scoped, SelectItem));
-        }
-        let col = if !open { "#5a5470" } else if l.ported { "#ecebf7" } else { "#a8a2c0" };
-        put(&mut commands, &mut gfx, &format!("{}. {}", i + 1, l.name), 32.0, y + 1.0, col);
-        if progress.cleared(l.id) {
-            commands.spawn((rect(c("#5ad06a"), 8.0, 8.0), at(W as f32 - 44.0, y, 2.0), HUD, Scoped, SelectItem));
-        }
-        if !l.ported {
-            put(&mut commands, &mut gfx, "JS", W as f32 - 64.0, y + 1.0, "#5a5470");
-        }
-    }
-    let blurb = LEVELS[menu.sel].blurb;
-    put(&mut commands, &mut gfx, blurb, mid(blurb), 194.0, "#c9cff0");
-    if menu.note_t > 0.0 {
-        let note = menu.note.clone();
-        put(&mut commands, &mut gfx, &note, mid(&note), 208.0, "#ff9b8a");
+    let menu = &mut *menu;
+    let Some((cv, img)) = menu.pic.as_mut() else { return };
+    let all = menu.all;
+    let open = |i: usize| levels::open(i, &progress, all);
+    let cleared = |i: usize| progress.cleared(LEVELS[i].id);
+    let look = menu::Look { t: clock.0, sel: menu.sel, started: menu.started || music.playing(), cheer: menu.cheer, just_opened: menu.just_opened, open: &open, cleared: &cleared };
+    if *screen == Screen::Title {
+        menu::draw_title(cv, &look);
     } else {
-        put(&mut commands, &mut gfx, "up/down, then jump", mid("up/down, then jump"), 208.0, "#8a7cf0");
+        menu::draw_select(cv, &look);
+    }
+    if let Some(mut im) = images.get_mut(&*img) {
+        im.data = Some(cv.px.clone());
     }
 }
