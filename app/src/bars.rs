@@ -15,6 +15,8 @@ use tilebody::{Grid, Tile};
 
 pub(crate) const COLS: usize = 232;
 pub(crate) const ROWS: usize = 14;
+/// Rows above the screen's top (negative rows), for Shaar Yafo's climb: the camera rises there.
+pub(crate) const UP: i32 = 16;
 pub(crate) const NBARS: usize = 16;
 pub(crate) const SONG: &str = include_str!("bars.song");
 pub(crate) const BPM: f32 = 138.0;
@@ -22,6 +24,11 @@ pub(crate) const RE: f32 = 16.0;
 pub(crate) const LANTERN: f32 = 120.0;
 pub(crate) const LANE_BASS: f32 = 196.0;
 pub(crate) const GATE: i32 = 213;
+/// The top of the ledge the gate stands on (the climb's last landing).
+pub(crate) const GATE_TOP: i32 = -11;
+/// Shaar Yafo's climb, bottom up: each note bridge (base row, direction) and the top of the ledge it
+/// takes you to (on the right at 223-224, on the left at 213-214).
+pub(crate) const CLIMB: [(i32, i32, i32); 6] = [(9, 1, 6), (5, -1, 3), (2, 1, -1), (-2, -1, -4), (-5, 1, -8), (-9, -1, GATE_TOP)];
 /// The quarters: first col, last col, name. The camera stays inside the one you're in.
 pub(crate) const QUARTERS: [(i32, i32, &str); 5] = [(0, 41, "THE ROOFTOPS"), (50, 97, "THE SHUK"), (106, 153, "THE KOSEL"), (162, 203, "THE TOWER"), (212, 231, "SHAAR YAFO")];
 const KINNY_HOME: (f32, f32) = (7.0 * T + 8.0, 10.0 * T);
@@ -245,8 +252,9 @@ impl Grid for Map {
         COLS
     }
     fn height(&self) -> usize {
-        ROWS
+        ROWS + UP as usize
     }
+    /// Grid rows count from the top of the climb: grid row r is map row r - UP.
     fn cell(&self, col: usize, row: usize) -> Tile {
         if solid_ch(self.m[row][col], self.open) { Tile::Solid } else { Tile::Empty }
     }
@@ -254,9 +262,16 @@ impl Grid for Map {
 
 impl Map {
     fn set(&mut self, x: i32, y: i32, ch: u8) {
-        if x >= 0 && (x as usize) < COLS && y >= 0 && (y as usize) < ROWS {
-            self.m[y as usize][x as usize] = ch;
+        if x >= 0 && (x as usize) < COLS && y >= -UP && y < ROWS as i32 {
+            self.m[(y + UP) as usize][x as usize] = ch;
         }
+    }
+    /// The tile at map (col, row), rows from -UP: blank outside.
+    pub(crate) fn get(&self, x: i32, y: i32) -> u8 {
+        if x < 0 || x >= COLS as i32 || y < -UP || y >= ROWS as i32 {
+            return b' ';
+        }
+        self.m[(y + UP) as usize][x as usize]
     }
     fn bx(&mut self, x0: i32, x1: i32, y0: i32, y1: i32, ch: u8) {
         for y in y0..=y1 {
@@ -266,11 +281,7 @@ impl Map {
         }
     }
     pub(crate) fn at(&self, px: f32, py: f32) -> u8 {
-        let (x, y) = ((px / T).floor() as i32, (py / T).floor() as i32);
-        if x < 0 || x >= COLS as i32 || y < 0 || y >= ROWS as i32 {
-            return b' ';
-        }
-        self.m[y as usize][x as usize]
+        self.get((px / T).floor() as i32, (py / T).floor() as i32)
     }
     pub(crate) fn solid(&self, px: f32, py: f32) -> bool {
         solid_ch(self.at(px, py), self.open)
@@ -435,6 +446,8 @@ pub struct BarsLevel {
     pub(crate) k: Kinny,
     pub(crate) check: (f32, f32),
     pub(crate) cam: f32,
+    /// The camera's top (0 but on Shaar Yafo's climb, where it rises with you).
+    pub(crate) cam_y: f32,
     pub(crate) flash: f32,
     pub(crate) parts: Vec<crate::level::Part>,
     pub(crate) win_t: f32,
@@ -454,13 +467,13 @@ pub struct BarsLevel {
     feel: Feel,
     cmds: Vec<Cmd>,
     pub(crate) why: String,
-    /// Latke x, y, the camera, the ride's u, y and beat, before the last step.
-    pub(crate) prev: [f32; 6],
+    /// Latke x, y, the camera, the ride's u, y and beat, the camera's top, before the last step.
+    pub(crate) prev: [f32; 7],
 }
 
 impl BarsLevel {
     pub fn new() -> Self {
-        let mut m = Map { m: vec![vec![b' '; COLS]; ROWS], open: false };
+        let mut m = Map { m: vec![vec![b' '; COLS]; ROWS + UP as usize], open: false };
         let (mut drops, mut lamps, mut cards, mut bridges, mut stations) = (Vec::new(), Vec::new(), Vec::new(), Vec::new(), Vec::new());
         let r1 = ROWS as i32 - 1;
         macro_rules! ground { ($x0:expr, $x1:expr, $row:expr) => { m.bx($x0, $x1, $row, r1, b'#') }; }
@@ -534,24 +547,28 @@ impl BarsLevel {
         bridge!(181, 8);
         m.bx(189, 190, 8, 9, b'#');
         m.bx(191, 192, 6, 9, b'#');
+        // a step on the far side: drop down without bar 16 and you can still climb back for it
+        m.bx(193, 194, 8, 9, b'#');
         card!(16, 185, 3);
         card!(15, 196, 10);
         for x in [170, 174, 177, 183, 187, 190, 194, 198] {
-            drop_!(x, if (181..=188).contains(&x) { 3 } else if (175..=180).contains(&x) { 2 } else { 8 });
+            drop_!(x, if (181..=188).contains(&x) { 3 } else if (175..=180).contains(&x) { 2 } else if x == 194 { 6 } else { 8 });
         }
         station!(201, 3, 1);
-        // 5 · the gate, up the song
+        // 5 · the gate, up the song: six bridges zigzag up between two ledges, the camera rising
         ground!(212, 231, 10);
         lamp!(216, 10);
-        bridge!(215, 9);
-        m.bx(223, 224, 6, 9, b'#');
-        m.bx(225, 231, 0, 9, b'#');
-        bridge!(215, 5, -1);
-        m.bx(213, 214, 3, 4, b'#');
-        m.bx(GATE, GATE, 1, 2, b'G');
-        for x in [41, 50, 97, 106, 153, 162, 203, 212] {
+        for (k, &(base, dir, top)) in CLIMB.iter().enumerate() {
+            bridge!(215, base, dir);
+            let (x0, x1) = if dir > 0 { (223, 224) } else { (213, 214) };
+            m.bx(x0, x1, top, if k == 0 { 9 } else { top + 1 }, b'#');
+        }
+        m.bx(225, 231, -UP, 9, b'#');
+        m.bx(GATE, GATE, GATE_TOP - 2, GATE_TOP - 1, b'G');
+        for x in [41, 50, 97, 106, 153, 162, 203] {
             m.bx(x, x, 0, 9, b'#');
         }
+        m.bx(212, 212, -UP, 9, b'#');
         let start = (3.0 * T + 8.0, 10.0 * T);
         let mut l = BarsLevel {
             map: m,
@@ -577,6 +594,7 @@ impl BarsLevel {
             k: Kinny { x: KINNY_HOME.0, y: KINNY_HOME.1, found: false, trail: VecDeque::new(), say: String::new(), say_t: 0.0, bob: 0.0, face: -1.0, hint: 0.0 },
             check: start,
             cam: 0.0,
+            cam_y: 0.0,
             flash: 0.0,
             parts: Vec::new(),
             win_t: 0.0,
@@ -593,10 +611,10 @@ impl BarsLevel {
             feel: Feel::default(),
             cmds: Vec::new(),
             why: String::new(),
-            prev: [0.0; 6],
+            prev: [0.0; 7],
         };
         l.cam = l.cam_for(l.p.x);
-        l.prev = [l.p.x, l.p.y, l.cam, 0.0, 0.0, 0.0];
+        l.prev = [l.p.x, l.p.y, l.cam, 0.0, 0.0, 0.0, 0.0];
         l
     }
 
@@ -657,6 +675,11 @@ impl BarsLevel {
         (x - W as f32 / 2.0).min((q.1 + 2) as f32 * T - W as f32).max(q.0 as f32 * T - 2.0 * T)
     }
 
+    /// The camera's top for a latke at (x, y): only Shaar Yafo's climb lifts it.
+    pub(crate) fn cam_y_for(x: f32, y: f32) -> f32 {
+        if Self::quarter_of(x) == Some(QUARTERS.len() - 1) { (y - H as f32 * 0.6).clamp(-UP as f32 * T, 0.0) } else { 0.0 }
+    }
+
     /// Where a ride from a station lands you.
     fn arrival(&self, st: &Station) -> (f32, f32) {
         let to = self.stations.iter().find(|s| s.q as i32 == st.q as i32 + st.dir && s.dir == -st.dir);
@@ -667,7 +690,7 @@ impl BarsLevel {
     }
 
     pub(crate) fn at_gate(&self) -> bool {
-        self.p.x < (GATE + 1) as f32 * T + 4.0 && self.p.y <= 3.0 * T + 1.0
+        self.p.x < (GATE + 1) as f32 * T + 4.0 && self.p.y <= GATE_TOP as f32 * T + 1.0
     }
 
     /// Read the clock: what's heard, the band's own bar, the fake loop.
@@ -822,7 +845,7 @@ impl BarsLevel {
         self.cmds.push(Cmd::Hit);
         self.cmds.push(Cmd::End);
         self.say("Al hanissim!", 3.0);
-        self.burst(GATE as f32 * T + 8.0, 2.0 * T, 30, 140.0, 120.0, 60.0, 1.2, &["#9ac0ff", "#ffd84a"]);
+        self.burst(GATE as f32 * T + 8.0, (GATE_TOP - 1) as f32 * T, 30, 140.0, 120.0, 60.0, 1.2, &["#9ac0ff", "#ffd84a"]);
     }
 
     fn update_kinny(&mut self, dt: f32) {
@@ -996,6 +1019,7 @@ impl BarsLevel {
         self.k.x = self.p.x - self.p.face * 14.0;
         self.k.y = self.p.y;
         self.cam = self.cam_for(self.p.x);
+        self.cam_y = Self::cam_y_for(self.p.x, self.p.y);
         self.new_loop();
     }
 
@@ -1034,7 +1058,10 @@ impl BarsLevel {
         self.p.control(pad, &self.feel, &cx.assists, dt);
         let y0 = self.p.y;
         let falling = self.p.vy + self.feel.gravity * dt >= 0.0;
+        // the grid's row 0 is the top of the climb, UP rows above the screen's
+        self.p.y += UP as f32 * T;
         self.p.step(&self.map, &self.feel, dt);
+        self.p.y -= UP as f32 * T;
         self.on = None;
         if falling {
             let tile = if self.p.ground { Some(self.p.y) } else { None };
@@ -1112,6 +1139,8 @@ impl BarsLevel {
         }
         let target = self.cam_for(self.p.x + self.p.face * 30.0);
         self.cam += (target - self.cam) * (dt * 5.0).min(1.0);
+        let ty = Self::cam_y_for(self.p.x, self.p.y);
+        self.cam_y += (ty - self.cam_y) * (dt * 4.0).min(1.0);
     }
 
     fn flush(&mut self, music: &mut Music) {
@@ -1156,6 +1185,28 @@ impl Level for BarsLevel {
             self.k.found = true;
             self.p.put(36.0 * T + 8.0, 10.0 * T);
         }
+        // Shaar Yafo with all sixteen: at the climb's foot, halfway, at the top
+        let at = match word {
+            "gate" => Some((216.0, 10)),
+            "climb" => Some((224.0, CLIMB[2].2)),
+            "top" => Some((214.0, GATE_TOP)),
+            _ => None,
+        };
+        if let Some((col, row)) = at {
+            self.order = (1..=NBARS as u32).collect();
+            for c in &mut self.cards {
+                c.got = true;
+            }
+            self.open = true;
+            self.map.open = true;
+            self.k.found = true;
+            self.p.put(col * T + 8.0, row as f32 * T);
+            self.check = (self.p.x, self.p.y);
+            self.k.x = self.p.x - 14.0;
+            self.k.y = self.p.y;
+            self.cam = self.cam_for(self.p.x);
+            self.cam_y = Self::cam_y_for(self.p.x, self.p.y);
+        }
     }
 
     fn start_music(&mut self, music: &mut Music) {
@@ -1186,7 +1237,7 @@ impl Level for BarsLevel {
 
     fn update(&mut self, cx: &mut Ctx, dt: f32) {
         let (ru, ry, rb) = self.ride.as_ref().map_or((0.0, 0.0, 0.0), |r| (r.p.u, r.p.y, r.beat));
-        self.prev = [self.p.x, self.p.y, self.cam, ru, ry, rb];
+        self.prev = [self.p.x, self.p.y, self.cam, ru, ry, rb, self.cam_y];
         self.t += dt;
         if self.state == State::Title {
             if cx.pressed {
@@ -1401,6 +1452,10 @@ mod tests {
         /// Cross a note bridge at x0: wait for a full bridge at the top of a bar, then hop along.
         fn cross(&mut self, x0: i32, to_col: f32, hold: i32, when: impl Fn(&BarsLevel) -> bool) {
             let bi = self.l.bridges.iter().position(|b| b.x == x0 as f32 * 16.0).unwrap();
+            self.cross_bi(bi, to_col, hold, when);
+        }
+        fn cross_bi(&mut self, bi: usize, to_col: f32, hold: i32, when: impl Fn(&BarsLevel) -> bool) {
+            let x0 = self.l.bridges[bi].x / 16.0;
             self.until(|l| l.bridges[bi].cells.iter().all(|c| c.is_some()) && l.now_beat < 0.3 && when(l), 1200);
             let mut hop = -10i32;
             let d = if to_col > self.col() { 1.0 } else { -1.0 };
@@ -1570,6 +1625,14 @@ mod tests {
             self.to(173.0);
             self.to(176.0);
             self.to(179.0);
+            if route.contains('m') {
+                // miss bar 16, drop down the far side, then come back for it
+                self.drop_to(188.0);
+                self.to(196.0);
+                self.note(&format!("missed 16: order {:?}", self.l.order));
+                self.to(190.0);
+                self.note("back over the wall");
+            }
             self.hop_for(16, 181, 185.0);
             if self.col() < 189.0 {
                 self.drop_to(188.0);
@@ -1577,19 +1640,23 @@ mod tests {
             self.to(196.0);
             self.note(&format!("order {:?} open {}", self.l.order, self.l.open));
             self.to_ride(214.0);
-            // the gate: up the low bridge to the ledge, back along the high one
-            for tries in 0..6 {
+            // the gate: zigzag up the six bridges, ledge to ledge
+            let first = self.l.bridges.len() - CLIMB.len();
+            for tries in 0..24 {
                 if self.l.state != State::Play {
                     break;
                 }
-                if self.l.p.y > 6.0 * 16.0 + 1.0 {
+                let stage = CLIMB.iter().filter(|c| self.l.p.y <= c.2 as f32 * 16.0 + 1.0).count();
+                if stage == CLIMB.len() {
+                    self.to(213.0);
+                    continue;
+                }
+                if stage == 0 {
                     self.drop_to(214.0);
-                    self.cross(215, 223.5, 0, |_| true);
                 }
-                if self.l.p.y <= 6.0 * 16.0 + 1.0 && self.col() > 222.5 {
-                    self.cross(215, 214.0, 0, |_| true);
-                }
-                self.note(&format!("gate try {tries} row {:.1} state {:?}", self.l.p.y / 16.0, self.l.state));
+                let to = if CLIMB[stage].1 > 0 { 223.5 } else { 214.0 };
+                self.cross_bi(first + stage, to, 0, |_| true);
+                self.note(&format!("gate try {tries} stage {stage} row {:.1} state {:?}", self.l.p.y / 16.0, self.l.state));
             }
             self.wait(60);
             self.note(&format!("end: {:?} timer {:.1} gold {} deaths {}", self.l.state, self.l.timer, self.l.got_gold, self.l.deaths));
@@ -1626,6 +1693,11 @@ mod tests {
     #[test]
     fn takes_the_low_road_for_gold() {
         play("lg");
+    }
+
+    #[test]
+    fn climbs_back_for_a_missed_bar() {
+        play("m");
     }
 
     #[test]

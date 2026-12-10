@@ -6,7 +6,7 @@
 use bevy::prelude::*;
 
 use crate::Playing;
-use crate::bars::{BarsLevel, COLS, GATE, LANE_BASS, LANTERN, NBARS, QUARTERS, RE, ROWS, State as Phase, ru_at};
+use crate::bars::{BarsLevel, COLS, GATE, GATE_TOP, LANE_BASS, LANTERN, NBARS, QUARTERS, RE, ROWS, State as Phase, UP, ru_at};
 use crate::canvas::{Canvas, H, W, c};
 use crate::gfx::{CardLook, Flame, Flames, Gfx, HUD, Scoped, WORLD, WorldCam, at, bake, bubble_at, card_look, color, flame, rect, sprite, text_w};
 use crate::latke::T;
@@ -15,7 +15,11 @@ use crate::latke::T;
 const RIDE_OY: f32 = 1000.0;
 const SPARKS: usize = 120;
 const RSTONES: usize = 48;
-const STARS: usize = 90;
+const STARS: usize = 140;
+/// The world's top: the rows above the screen that Shaar Yafo's climb goes up into.
+const TOP: f32 = -(UP as f32) * T;
+/// Where the menorah stands on the wall by the gate.
+const MENORAH: (f32, f32) = (228.0 * T, (GATE_TOP as f32 + 0.2) * T);
 
 #[derive(Component, Clone, Copy)]
 pub enum Piece {
@@ -83,27 +87,32 @@ pub struct View {
 }
 
 fn star(i: usize) -> (f32, f32, usize) {
-    (((i * 137) % (COLS * 16)) as f32, ((i * 53) % (6 * 16)) as f32, i % 3)
+    (((i * 137) % (COLS * 16)) as f32, ((i * 53) % ((6 + UP as usize) * 16)) as f32 + TOP, i % 3)
 }
 
 fn gradient(cv: &mut Canvas, w: f32, h: f32, top: [u8; 3], bottom: [u8; 3]) {
+    gradient_at(cv, 0.0, w, h, top, bottom);
+}
+
+fn gradient_at(cv: &mut Canvas, y0: f32, w: f32, h: f32, top: [u8; 3], bottom: [u8; 3]) {
     for y in 0..h as i32 {
         let k = y as f32 / (h - 1.0);
         let m = |a: u8, b: u8| (a as f32 + (b as f32 - a as f32) * k).round() as u8;
-        cv.fill_rect(0.0, y as f32, w, 1.0, crate::canvas::Rgba([m(top[0], bottom[0]), m(top[1], bottom[1]), m(top[2], bottom[2]), 255]));
+        cv.fill_rect(0.0, y0 + y as f32, w, 1.0, crate::canvas::Rgba([m(top[0], bottom[0]), m(top[1], bottom[1]), m(top[2], bottom[2]), 255]));
     }
 }
 
-fn draw_tile(cv: &mut Canvas, l: &BarsLevel, x: usize, y: usize) {
-    let ch = l.map.m[y][x];
-    let (px, py) = (x as f32 * T, y as f32 * T);
+/// A tile at map (x, y), drawn on a canvas whose top is the world's top.
+fn draw_tile(cv: &mut Canvas, l: &BarsLevel, x: i32, y: i32) {
+    let ch = l.map.get(x, y);
+    let (px, py) = (x as f32 * T, y as f32 * T - TOP);
     match ch {
         b'#' => {
-            let top = y > 0 && l.map.m[y - 1][x] != b'#';
+            let top = y > -UP && l.map.get(x, y - 1) != b'#';
             cv.fill_rect(px, py, T, T, c("#c8b48a"));
             let d = c("#a8946a");
             cv.fill_rect(px, py + 7.0, T, 1.0, d);
-            let odd = y % 2 == 1;
+            let odd = y.rem_euclid(2) == 1;
             cv.fill_rect(px + if odd { 4.0 } else { 11.0 }, py, 1.0, 7.0, d);
             cv.fill_rect(px + if odd { 11.0 } else { 4.0 }, py + 8.0, 1.0, 8.0, d);
             if top {
@@ -156,15 +165,17 @@ fn sign_lines(l: &BarsLevel, i: usize) -> (String, String, bool, usize) {
 
 pub fn spawn(l: &BarsLevel, commands: &mut Commands, images: &mut Assets<Image>, gfx: &mut Gfx, flames: &Flames) {
     let s = |p: Piece| (p, Scoped);
-    let (ww, wh) = (COLS as i32 * T as i32, ROWS as i32 * T as i32);
-    // the sky: night, a staff across it
-    let sky = bake(images, ww, H, |cv| {
-        gradient(cv, ww as f32, H as f32, [0x0e, 0x12, 0x36], [0x2a, 0x2a, 0x5a]);
+    let (ww, wh) = (COLS as i32 * T as i32, (ROWS as i32 + UP) * T as i32);
+    // the sky: night, a staff across it (deeper night up the climb)
+    let sky_h = H - TOP as i32;
+    let sky = bake(images, ww, sky_h, |cv| {
+        gradient(cv, ww as f32, -TOP + 1.0, [0x06, 0x08, 0x20], [0x0e, 0x12, 0x36]);
+        gradient_at(cv, -TOP, ww as f32, H as f32, [0x0e, 0x12, 0x36], [0x2a, 0x2a, 0x5a]);
         for i in 0..5 {
-            cv.fill_rect(0.0, 30.0 + i as f32 * 6.0, ww as f32, 1.0, c("#b4beff21"));
+            cv.fill_rect(0.0, -TOP + 30.0 + i as f32 * 6.0, ww as f32, 1.0, c("#b4beff21"));
         }
     });
-    commands.spawn((sprite(sky), at(0.0, 0.0, -100.0), WORLD, Scoped));
+    commands.spawn((sprite(sky), at(0.0, TOP, -100.0), WORLD, Scoped));
     for i in 0..STARS {
         let (x, y, _) = star(i);
         commands.spawn((rect(c("#9aa0d0"), 1.0, 1.0), at(x, y, -99.5), WORLD, s(Piece::Star(i))));
@@ -190,15 +201,24 @@ pub fn spawn(l: &BarsLevel, commands: &mut Commands, images: &mut Assets<Image>,
     commands.spawn((sprite(city), at(0.0, 0.0, -99.0), WORLD, s(Piece::City)));
     // the tiles, the bridges' glow, the gate's menorah, lamp posts
     let tiles = bake(images, ww, wh, |cv| {
+        // a glow behind each bridge; the climb's stacked ones share one, top to bottom
+        let mut glows: Vec<(f32, f32, f32)> = Vec::new();
         for br in &l.bridges {
-            cv.fill_rect(br.x, (br.base - 4) as f32 * T - 4.0, 8.0 * T, 5.0 * T + 4.0, c("#96b4ff1f"));
+            let (y0, y1) = ((br.base - 4) as f32 * T - 4.0, (br.base + 1) as f32 * T);
+            match glows.iter_mut().find(|g| g.0 == br.x && y0 < g.2 && y1 > g.1) {
+                Some(g) => *g = (g.0, g.1.min(y0), g.2.max(y1)),
+                None => glows.push((br.x, y0, y1)),
+            }
         }
-        for y in 0..ROWS {
-            for x in 0..COLS {
+        for (x, y0, y1) in glows {
+            cv.fill_rect(x, y0 - TOP, 8.0 * T, y1 - y0, c("#96b4ff1f"));
+        }
+        for y in -UP..ROWS as i32 {
+            for x in 0..COLS as i32 {
                 draw_tile(cv, l, x, y);
             }
         }
-        let (mx, my) = (228.0 * T, 3.2 * T);
+        let (mx, my) = (MENORAH.0, MENORAH.1 - TOP);
         let g = c("#c89a40");
         cv.fill_rect(mx - 1.0, my, 3.0, 2.0 * T, g);
         cv.fill_rect(mx - 30.0, my + 2.0, 61.0, 2.0, g);
@@ -206,13 +226,13 @@ pub fn spawn(l: &BarsLevel, commands: &mut Commands, images: &mut Assets<Image>,
             cv.fill_rect(mx - 28.0 + i as f32 * 7.0, my - 4.0, 2.0, 6.0, g);
         }
         for lp in &l.lamps {
-            cv.fill_rect(lp.x - 1.0, lp.y - 20.0, 2.0, 20.0, c("#3a3a4a"));
+            cv.fill_rect(lp.x - 1.0, lp.y - 20.0 - TOP, 2.0, 20.0, c("#3a3a4a"));
         }
         for st in &l.stations {
-            cv.fill_rect(st.x + 8.0 - 1.0, 10.0 * T - 34.0, 2.0, 34.0, c("#5a3a1a"));
+            cv.fill_rect(st.x + 8.0 - 1.0, 10.0 * T - 34.0 - TOP, 2.0, 34.0, c("#5a3a1a"));
         }
     });
-    commands.spawn((sprite(tiles), at(0.0, 0.0, 0.0), WORLD, Scoped));
+    commands.spawn((sprite(tiles), at(0.0, TOP, 0.0), WORLD, Scoped));
     let (gate_shut, gate_open) = (
         bake(images, 16, 16, |cv| {
             cv.fill_rect(0.0, 0.0, T, T, c("#8a6a2a"));
@@ -223,9 +243,9 @@ pub fn spawn(l: &BarsLevel, commands: &mut Commands, images: &mut Assets<Image>,
     );
     for i in 0..4 {
         let img = if i < 2 { gate_shut.clone() } else { gate_open.clone() };
-        commands.spawn((sprite(img), at(GATE as f32 * T, (1 + i % 2) as f32 * T, 0.1), WORLD, s(Piece::Gate(i))));
+        commands.spawn((sprite(img), at(GATE as f32 * T, (GATE_TOP - 2 + i as i32 % 2) as f32 * T, 0.1), WORLD, s(Piece::Gate(i))));
     }
-    let (mx, my) = (228.0 * T, 3.2 * T);
+    let (mx, my) = MENORAH;
     for i in 0..9 {
         let lx = mx - 28.0 + i as f32 * 7.0;
         commands.spawn((flame(flames, lx + 1.0, my - 4.0, 0.7, 0.2), WORLD, s(Piece::GateFlame(i))));
@@ -417,6 +437,7 @@ pub fn sync(
     // where things are this frame
     let (px, py) = (lerp(l.prev[0], l.p.x, k), lerp(l.prev[1], l.p.y, k));
     let cx = lerp(l.prev[2], l.cam, k).round();
+    let cy = lerp(l.prev[6], l.cam_y, k).round();
     let (ru_, ry, rbeat) = match ride {
         Some(r) => (lerp(l.prev[3], r.p.u, k), lerp(l.prev[4], r.p.y, k), if (r.beat - l.prev[5]).abs() > 1.0 { r.beat } else { l.prev[5] + (r.beat - l.prev[5]) * k }),
         None => (0.0, 0.0, 0.0),
@@ -429,7 +450,7 @@ pub fn sync(
         cam.translation.y = -(RIDE_OY + H as f32 / 2.0);
     } else {
         cam.translation.x = cx + W as f32 / 2.0;
-        cam.translation.y = -(H as f32 / 2.0);
+        cam.translation.y = -(cy + H as f32 / 2.0);
     }
     // the latke and Kinny, in the world or on the ride
     let (bx, by, face, ground, airy, foot_on) = match ride {
@@ -457,7 +478,7 @@ pub fn sync(
                 let (x, _, kk) = star(i);
                 sp.color = color(c(if (t * 2.0 + x).sin() > 0.6 && kk != 0 { "#ffffff" } else { "#9aa0d0" }));
             }
-            Piece::City => *tf = at(cx * 0.5 - 70.0 * 0.0, 0.0, -99.0),
+            Piece::City => *tf = at(cx * 0.5, cy * 0.5, -99.0),
             Piece::Gate(i) => show(&mut vis, l.open == (i >= 2)),
             Piece::GateFlame(i) => show(&mut vis, l.open || i == 4),
             Piece::Stone { b, i } | Piece::Under { b, i } | Piece::Head { b, i } | Piece::Mark { b, i } => {
@@ -564,7 +585,7 @@ pub fn sync(
                 if on {
                     let (x, y) = match ride {
                         Some(_) => (kx, by - 30.0 - RIDE_OY),
-                        None => (l.k.x - cx, l.k.y - 24.0),
+                        None => (l.k.x - cx, l.k.y - 24.0 - cy),
                     };
                     let (bx2, by2, w) = bubble_at(&l.k.say, x, y.max(48.0));
                     match *piece {
