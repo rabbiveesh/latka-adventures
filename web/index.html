@@ -16,6 +16,15 @@
   #msg { color: #b9b6d6; font-size: 13px; text-align: center; max-height: 90%; overflow: auto; user-select: text; padding: 0 16px; white-space: pre-wrap; }
   .keys { margin-top: 10px; color: #b9b6d6; }
   .keys b { color: #ecebf7; }
+  /* touch zones over the game (phones): the level says which (data-controls on the body) */
+  #touch { position: absolute; inset: 0; pointer-events: none; display: none; z-index: 1; }
+  body.touch[data-controls^="simple"] #touch, body.touch[data-controls^="five"] #touch { display: block; }
+  #touch div { position: absolute; bottom: 0; height: 45%; box-sizing: border-box; border-top: 2px solid rgba(255,255,255,.16); border-left: 1px solid rgba(255,255,255,.10); background: rgba(255,255,255,.04); display: flex; align-items: flex-end; justify-content: center; padding-bottom: max(14px, env(safe-area-inset-bottom, 0px)); font: 700 15px/1 ui-monospace, monospace; letter-spacing: 1px; color: rgba(255,255,255,.55); text-shadow: 0 1px 2px #000; }
+  #touch div.on { background: rgba(255,255,255,.18); color: rgba(255,255,255,.9); }
+  #touch div.arrow { font-size: 26px; }
+  @media (orientation: portrait) {
+    #touch div { height: 30%; border: 2px solid rgba(255,255,255,.22); border-radius: 14px; margin: 0 4px 8px; align-items: center; padding-bottom: 0; }
+  }
   body.full #box { position: fixed; inset: 0; width: 100vw; height: 100vh; aspect-ratio: auto; border-radius: 0; z-index: 10; }
 </style>
 </head>
@@ -23,6 +32,7 @@
 <div class="wrap" style="max-width:none;padding:0">
   
   <div id="box">
+        <div id="touch"></div>
         <div id="start"><button id="go">Tap to start</button><div id="msg">about 8 MB to load</div></div>
   </div>
   
@@ -73,6 +83,32 @@
       show("The game didn't start: " + String(e && e.message || e));
     }
   });
+  // The touch zones: the game reads touches by how far across the screen they are (app/src/latke.rs,
+  // Pad::from_raw); these show where, and light up while held.
+  if (matchMedia("(pointer: coarse)").matches || new URLSearchParams(location.search).get("touch") === "1") document.body.classList.add("touch");
+  const touchEl = document.getElementById("touch");
+  let zones = [];
+  const layout = () => {
+    const c = document.body.dataset.controls || "";
+    const [kind, a, b] = c.split("|");
+    zones = kind === "simple" ? [[0, .22, "\u25C0", 1], [.22, .44, "\u25B6", 1], [.5, 1, "JUMP"]]
+      : kind === "five" ? [[0, .2, "\u25C0", 1], [.2, .4, "\u25B6", 1], [.42, .61, a], [.61, .8, b], [.8, 1, "JUMP"]] : [];
+    touchEl.innerHTML = "";
+    for (const z of zones) {
+      const d = document.createElement("div");
+      d.style.left = (z[0] * 100) + "%"; d.style.width = "calc(" + ((z[1] - z[0]) * 100) + "% - " + (matchMedia("(orientation: portrait)").matches ? 8 : 0) + "px)";
+      d.textContent = z[2]; if (z[3]) d.className = "arrow";
+      touchEl.appendChild(d); z.el = d;
+    }
+  };
+  new MutationObserver(layout).observe(document.body, { attributes: true, attributeFilter: ["data-controls"] });
+  addEventListener("orientationchange", () => setTimeout(layout, 300));
+  const lightUp = (e) => {
+    const w = box.getBoundingClientRect().width || innerWidth;
+    const xs = [...e.touches].map((t) => t.clientX / w);
+    for (const z of zones) z.el.classList.toggle("on", xs.some((f) => f >= z[0] && f < z[1]));
+  };
+  for (const ev of ["touchstart", "touchmove", "touchend", "touchcancel"]) document.addEventListener(ev, lightUp, { passive: true });
   window.addEventListener("keydown", (e) => { if (document.activeElement && document.activeElement.id === "game" && ["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key)) e.preventDefault(); }, { passive: false });
 </script>
 </body>

@@ -344,6 +344,10 @@ fn enter_screen(screen: Res<Screen>, mut menu: ResMut<Menu>, playing: Res<Playin
     cam.translation.x = W as f32 / 2.0;
     let h = if *screen == Screen::Play { playing.level.as_ref().map_or(canvas::H, |l| l.screen_h()) } else { canvas::H };
     gfx::set_screen_h(h, &gfx, &mut images, &mut cam, &mut hud, &mut outer);
+    tell_page(&match (&*screen, playing.level.as_ref()) {
+        (Screen::Play, Some(l)) => touch_layout(LEVELS[playing.index].id, l.controls()),
+        _ => String::new(),
+    });
     match *screen {
         Screen::Title | Screen::Select => {
             let cv = Canvas::new(W, canvas::H);
@@ -379,6 +383,35 @@ fn enter_screen(screen: Res<Screen>, mut menu: ResMut<Menu>, playing: Res<Playin
             }
         }
     }
+}
+
+/// The touch zones a level reads, for the page to draw over the game (`data-controls` on the
+/// body): `simple`, or `five|<middle left>|<middle right>` with the middle buttons' names.
+fn touch_layout(id: &str, controls: latke::Controls) -> String {
+    match controls {
+        latke::Controls::Simple => "simple".to_string(),
+        latke::Controls::Five { .. } => {
+            let [a, b] = match id {
+                "cheese" => ["CHEESE", "WINE"],
+                "dreidel" => ["SPIN", "IN"],
+                "elephant" => ["EARS", "TRUNK"],
+                "temple" => ["HAMMER", "HAMMER"],
+                "bars" => ["HOLD", "HOLD"],
+                _ => ["A", "B"],
+            };
+            format!("five|{a}|{b}")
+        }
+    }
+}
+
+/// Tell the page which touch zones to draw ("" on the menus).
+fn tell_page(layout: &str) {
+    #[cfg(target_arch = "wasm32")]
+    if let Some(body) = web_sys::window().and_then(|w| w.document()).and_then(|d| d.body()) {
+        let _ = body.set_attribute("data-controls", layout);
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    let _ = layout;
 }
 
 /// The title and the level select: redrawn every frame, like the JS's canvas.
