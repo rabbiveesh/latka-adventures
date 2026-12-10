@@ -627,7 +627,14 @@ impl DonutLevel {
     fn camera(&mut self, dt: f32) {
         self.cam_x += (self.p.x - W as f32 / 2.0 - self.cam_x) * (dt * 6.0).min(1.0);
         self.cam_x = self.cam_x.clamp(0.0, COLS as f32 * T - W as f32);
-        let target = self.p.y - H as f32 * 0.45;
+        let mut target = self.p.y - H as f32 * 0.45;
+        // a hot drip up ahead stays in sight: lift the camera to show its nozzle
+        for d in &self.drips {
+            let up = self.p.y - d.y;
+            if (d.x - self.p.x).abs() < W as f32 * 0.6 && up > 0.0 && up < H as f32 - 40.0 {
+                target = target.min(d.y - 24.0);
+            }
+        }
         self.cam_y += (target - self.cam_y) * (dt * 5.0).min(1.0);
         self.cam_y = self.cam_y.clamp(0.0, ROWS as f32 * T - H as f32);
     }
@@ -1036,6 +1043,14 @@ impl Level for DonutLevel {
 
     fn screen_h(&self) -> i32 {
         H
+    }
+
+    fn try_out(&mut self, word: &str) {
+        if word == "f2" {
+            self.p.put(7.0 * T + 8.0, fy(4) as f32 * T);
+            self.check = (self.p.x, self.p.y);
+            self.cam_y = (self.p.y - H as f32 * 0.45).clamp(0.0, ROWS as f32 * T - H as f32);
+        }
     }
 
     fn start_music(&mut self, music: &mut Music) {
