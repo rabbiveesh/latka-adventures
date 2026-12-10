@@ -9,7 +9,7 @@
   .wrap { max-width: 800px; margin: 0 auto; padding: 12px; }
   h1 { font-size: 18px; margin: 4px 0 2px; }
   p.sub { margin: 0 0 10px; color: #b9b6d6; }
-  #box { position: relative; width: 100vw; height: 100vh; background: #000; border-radius: 6px; overflow: hidden; touch-action: none; }
+  #box { position: relative; width: 100vw; height: 100vh; height: 100dvh; background: #000; border-radius: 6px; overflow: hidden; touch-action: none; }
   #box canvas { width: 100% !important; height: 100% !important; display: block; outline: none; touch-action: none; image-rendering: pixelated; }
   #start { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: #0c0a18; cursor: pointer; z-index: 2; }
   #start button { font: 600 16px system-ui; padding: 12px 22px; border-radius: 8px; border: 0; background: #f2cf6e; color: #2a1d06; cursor: pointer; }
@@ -25,7 +25,7 @@
   @media (orientation: portrait) {
     #touch div { height: 30%; border: 2px solid rgba(255,255,255,.22); border-radius: 14px; margin: 0 4px 8px; align-items: center; padding-bottom: 0; }
   }
-  body.full #box { position: fixed; inset: 0; width: 100vw; height: 100vh; aspect-ratio: auto; border-radius: 0; z-index: 10; }
+  body.full #box { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; aspect-ratio: auto; border-radius: 0; z-index: 10; }
 </style>
 </head>
 <body>
